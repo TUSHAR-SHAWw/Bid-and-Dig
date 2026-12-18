@@ -3,7 +3,7 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.2.2-M12`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.2.3-M12`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H26
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.2.2-M12 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
+| index.html | build 1.2.3-M12 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -131,3 +131,4 @@ Format: `date · account · lane · build id · what changed · next`
 - No step-by-step explanations; end each turn with a quick summary (max 5 lines).
 - Ask before assuming missing inputs. No ads, no platform SDK. Landscape only. Single file `index.html`.
 - Present all three files every turn: plan.md, handoff.md, index.html.
+- 2026-12-18 · - · ART · 1.2.3-M12 · art_v2.js merged into index.html: replaces the old ART_SHAPES/itemIcon section (78 shape keys + ART_ID map covering all 170 items; shade() and LOGO_SVG kept). Verified in Node: all 170 item icons render, script syntax OK. Not playtested in a browser · next: playtest
