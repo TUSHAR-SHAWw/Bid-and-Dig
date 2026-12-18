@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.1.7-M11 | last milestone: M11 (Scan + Reveal redesign + slow bidding + auctioneer) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.1.9-M11 | last milestone: M11 (Scan + Reveal redesign + slow bidding + auctioneer) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -627,6 +627,11 @@ const SFX={
  chest:()=>{noise(.14,900,.22);tone(180,.25,'sawtooth',.04,0,320);[784,988,1175].forEach((f,i)=>tone(f,.18,'triangle',.06,.2+i*.08));},
  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.09)),
  lose:()=>{tone(300,.18,'sawtooth',.06);tone(200,.28,'sawtooth',.06,.15);},
+ nomoney:()=>{tone(180,.16,'square',.08,0,110);tone(130,.3,'square',.08,.17,70);noise(.12,300,.18,.17);},
+ rare:()=>{[988,1319,1760].forEach((f,i)=>tone(f,.16,'triangle',.07,i*.07));},
+ epic:()=>{noise(.2,300,.3);tone(110,.35,'sawtooth',.07,0,220);[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.07,.12+i*.08));},
+ legend:()=>{noise(.3,250,.35);tone(90,.5,'sawtooth',.09,0,300);[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.28,'triangle',.08,.15+i*.09));tone(2093,.6,'sine',.05,.7);},
+ build:()=>{tone(200,.9,'sawtooth',.04,0,900);},
  dig:()=>{noise(.07,450,.3);tone(120,.12,'square',.07,0,55);},
  gavel:()=>{noise(.09,700,.35);tone(150,.14,'square',.08,0,70);noise(.09,700,.3,.22);tone(150,.14,'square',.07,.22,70);},
  call:()=>{tone(700,.1,'triangle',.06);tone(560,.16,'triangle',.06,.1);},
@@ -1202,6 +1207,23 @@ const CSS=`
 .bd-inp{border-radius:12px;border:1px solid var(--line);background:#120e24;color:var(--text);font:800 17px inherit;font-family:inherit;padding:0 12px;height:44px;width:100%;outline:none}
 .bd-inp:focus{border-color:var(--yellow)}
 .bd-cust .btn{font-size:17px;padding:0}
+.bd-r{position:relative}
+.bd-q{position:absolute;right:calc(100% - 4px);top:50%;transform:translateY(-50%);max-width:210px;white-space:nowrap;overflow:visible;z-index:30;pointer-events:none;background:#fff8e6;color:#2a1c0b;border:3px solid #14102a;border-radius:12px;padding:3px 10px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:bdQ .25s ease-out;transform-origin:right center}
+.bd-q:after{content:'';position:absolute;right:-11px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid #14102a;border-right:0}
+.bd-q:before{content:'';position:absolute;right:-6px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:7px solid #fff8e6;border-right:0;z-index:1}
+.bd-q.out{opacity:0;transition:opacity .3s}
+@keyframes bdQ{from{transform:translateY(-50%) scale(.6);opacity:0}to{transform:translateY(-50%) scale(1);opacity:1}}
+.btn.poor{filter:saturate(.55) brightness(.88)}
+.btn.nm,.chip.nm{animation:bdBtnShake .5s;background:linear-gradient(#ff7a85,#e0364a)!important;color:#fff!important}
+@keyframes bdBtnShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.bd-nm{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(90,10,24,.42);animation:bdNm 1.9s forwards}
+.bd-nm svg{width:150px;height:150px;animation:bdWal .45s ease-in-out 3;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.bd-nm b{font-size:46px;font-weight:800;color:#ff5266;text-shadow:0 4px 0 var(--outline),0 0 18px #000;animation:rvBig 1.9s forwards;position:relative}
+.bd-nm span{font-size:22px;font-weight:800;color:#fff;text-shadow:0 3px 0 var(--outline)}
+.bd-bill{position:absolute;left:50%;top:44%;width:46px;height:26px;margin:-13px 0 0 -23px;border-radius:5px;background:#3ddc97;border:3px solid #14102a;color:#14102a;font-weight:800;font-size:16px;line-height:20px;text-align:center;animation:bdBill 1.3s ease-out forwards}
+@keyframes bdNm{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes bdWal{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes bdBill{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .bd-hc{display:flex;align-items:center;gap:12px;height:70px;padding:6px 10px;flex:none}
 .bd-hc .av{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}.bd-hc .av svg{width:100%;height:100%}
 .bd-bw{position:relative;flex:1;min-width:0;height:100%}
@@ -1253,7 +1275,7 @@ SCREENS.bid={
     row.className='bd-r'+(r.out?' out':'')+(lead===r.id?' lead':'');
     s.textContent=r.out?'Out':lead===r.id?fmt(state.price):'In the race';});
    me.className='bd-r me'+(lead==='player'?' lead':'');$('.s',me).textContent=lead==='player'?fmt(state.price):'Your move';
-   bidBtn.innerHTML='Bid '+fmt(ask);bidBtn.disabled=bs.over||lead==='player'||ask>S.cash;
+   bidBtn.innerHTML='Bid '+fmt(ask);bidBtn.disabled=bs.over||lead==='player';bidBtn.classList.toggle('poor',ask>S.cash);
    pass.disabled=bs.over||lead==='player';ok.disabled=bs.over||lead==='player';
    inp.placeholder='Min '+fmt(ask);
   }
@@ -1283,6 +1305,38 @@ SCREENS.bid={
    else if(l<=2.4&&callStage<2){callStage=2;say('c2',state.leader==='player'?'Going <b>twice</b>\u2026 it\u2019s all yours!':'Going <b>twice</b>\u2026','call','call');}
    else if(l<=3.6&&callStage<1&&(state.leader||state.t>6)){callStage=1;say('c1',state.leader==='player'?'<b>'+fmt(state.price)+'</b> to <b>you</b>, going <b>once</b>\u2026':state.leader?'<b>'+fmt(state.price)+'</b> going <b>once</b>\u2026':'Going once\u2026 no bids?','call','call');}
   }
+
+  // ---- Rival chatter + 'no money' reaction ----
+  const RQ={
+   rex:{bid:['Ooh, me me!','I\u2019ll try this!','Here goes nothing!','Is this how it works?'],outbid:['Hey, I was winning!','Wait, what?!'],out:['Too rich for me\u2026','I\u2019m all out, sorry!'],win:['I won?! Really?!','Yes yes yes!'],lose:['Next time\u2026','Wow, nice one!'],taunt:['Whoa, no cash?']},
+   pike:{bid:['Splendid specimen.','Quite remarkable.','A fair offer.'],outbid:['How uncouth.','Most impolite.'],out:['Not worth it.','Dubious provenance.'],win:['Acquired. Delightful.','For the museum.'],lose:['Enjoy it, dear.','Hmph. Fine.'],taunt:['Insufficient funds? Tsk.']},
+   dan:{bid:['Put me down for that.','Money talks.','Easy money.'],outbid:['Think you can out-dig me?','Ha! Cute.'],out:['Too steep.','I\u2019m done.'],win:['Dig it!','Ha! Mine.'],lose:['Beginner\u2019s luck.','Hmph.'],taunt:['Pockets empty, kid?']},
+   opal:{bid:['Darling, shiny!','I simply must!','Ooh, sparkle.'],outbid:['How rude, darling!','Oh, really?'],out:['Not my taste.','Too vulgar.'],win:['Mine, darling.','Mwah!'],lose:['Congrats, darling.','What a pity.'],taunt:['Oh dear, no coins?']},
+   benny:{bid:['Too rich for you!','Scared yet?','Big bid!'],outbid:['You\u2019re bluffing!','Wanna bet?'],out:['Fine, you win!','Was bluffing anyway.'],win:['Never doubted it!','Ha ha!'],lose:['You got lucky!','Whatever.'],taunt:['Broke already?','Can\u2019t afford it!']},
+   sue:{bid:['\u2026','Mine.','Too late.'],outbid:['Hm.','Noted.'],out:['Pass.','Nope.'],win:['Right on time.','Gotcha.'],lose:['Next one.','\u2026'],taunt:['Empty wallet. Pathetic.']},
+   crane:{bid:['Sound investment.','Forward!','I\u2019ll take it.'],outbid:['Insolent!','At ease, recruit.'],out:['Retreat!','Not worth the casualties.'],win:['Mission accomplished.','Victory!'],lose:['Well fought.','Next battle.'],taunt:['Out of funds, recruit?']}
+  };
+  function rsay(id,kind,prob,force){
+   const row=rows[id],pool=RQ[id]&&RQ[id][kind];if(!row||!pool)return;
+   if(prob!==undefined&&Math.random()>prob)return;
+   const live=side.querySelectorAll('.bd-q').length;if(!force&&live>=2)return;
+   const old=$('.bd-q',row);if(old)old.remove();
+   const q=el('div','bd-q');q.textContent=pick(pool);row.appendChild(q);
+   setTimeout(()=>{q.classList.add('out');setTimeout(()=>q.remove(),320);},2100);
+  }
+  let nmBusy=false;
+  function noMoney(amount){
+   sfx('nomoney');
+   bidBtn.classList.add('nm');const lbl=bidBtn.innerHTML;bidBtn.innerHTML='Not enough cash!';
+   const chip=$('#tCash')&&$('#tCash').parentNode;if(chip){chip.classList.remove('nm');void chip.offsetWidth;chip.classList.add('nm');}
+   setTimeout(()=>{bidBtn.classList.remove('nm');if(!bs.over)refresh();if(chip)chip.classList.remove('nm');},700);
+   say('nm'+Math.random(),'Easy there! You can\u2019t cover <b>'+fmt(amount)+'</b>, friend.');
+   const alive=unit.rivals.filter(r=>!r.out);if(alive.length)rsay(pick(alive).id,'taunt',1,true);
+   if(nmBusy)return;nmBusy=true;
+   const ov=el('div','bd-nm','<svg viewBox="0 0 100 100"><rect x="8" y="26" width="84" height="58" rx="11" fill="#7a4a2c" stroke="#14102a" stroke-width="5"/><path d="M16 34h68v18H16z" fill="#2a1a10"/><rect x="8" y="48" width="84" height="36" rx="11" fill="#a8683a" stroke="#14102a" stroke-width="5"/><path d="M18 58h50M18 68h36" stroke="#c98a55" stroke-width="3" stroke-linecap="round"/><circle cx="76" cy="66" r="7" fill="#ffc933" stroke="#14102a" stroke-width="3"/></svg><b>NOT ENOUGH CASH!</b><span>You have '+fmt(S.cash)+' \u00B7 need '+fmt(amount)+'</span>');
+   for(let i=0;i<7;i++){const b=el('div','bd-bill','$');const a=Math.PI*2*i/7+Math.random()*.5;b.style.setProperty('--x',Math.cos(a)*(150+Math.random()*120)+'px');b.style.setProperty('--y',(Math.sin(a)*100-60-Math.random()*60)+'px');b.style.setProperty('--r',(Math.random()*540-270)+'deg');b.style.animationDelay=(i*.05)+'s';ov.appendChild(b);}
+   scene.appendChild(ov);setTimeout(()=>{ov.remove();nmBusy=false;},1950);
+  }
   bs.sayBid=sayBid;bs.hostTick=hostTick;bs.say=say;
   bs.refresh=refresh;
   function activeRivals(){return unit.rivals.filter(r=>!r.out).length;}
@@ -1290,10 +1344,11 @@ SCREENS.bid={
    if(bs.over||state.leader==='player')return;
    const ask=askPrice(unit,state);
    if(!(amount>=ask)){toast('Minimum bid is '+fmt(ask));return;}
-   if(amount>S.cash){toast('Not enough cash');return;}
+   if(amount>S.cash){noMoney(amount);return;}
+   const prev=state.leader;
    state.price=Math.round(amount);state.leader='player';state.left=Math.min(BID_MAX,Math.max(state.left,BID_RESET));state.bids++;
    unit.rivals.forEach(r=>{if(!r.out)r.nextAt=Math.max(r.nextAt||0,state.t+rr(.5,1.4)*BID_SLOW);});
-   sfx('bid');inp.value='';refresh();sayBid('player',state.price);
+   sfx('bid');inp.value='';refresh();sayBid('player',state.price);if(prev&&prev!=='player')rsay(prev,'outbid',.85);
    if(activeRivals()===0)state.left=Math.min(state.left,3.6);
   }
   bidBtn.onclick=()=>playerBid(askPrice(unit,state));
@@ -1304,10 +1359,10 @@ SCREENS.bid={
    if(bs.over)return;bs.over=true;refresh();
    const lead=state.leader;
    if(lead==='player'){
-    sfx('gavel');setTimeout(()=>sfx('win'),350);say('sold','\u{1F528} <b>SOLD!</b> To <b>you</b> for <b>'+fmt(state.price)+'</b>!','sold');const b=el('div','bd-sold','<b>SOLD!</b><span>'+fmt(state.price)+'</span>');scene.appendChild(b);
+    unit.rivals.filter(r=>!r.out).slice(0,2).forEach(r=>rsay(r.id,'lose',.9,true));sfx('gavel');setTimeout(()=>sfx('win'),350);say('sold','\u{1F528} <b>SOLD!</b> To <b>you</b> for <b>'+fmt(state.price)+'</b>!','sold');const b=el('div','bd-sold','<b>SOLD!</b><span>'+fmt(state.price)+'</span>');scene.appendChild(b);
     const u=unit,paid=state.price,sid=unit.siteId;setTimeout(()=>{if(curScreen==='bid')go('reveal',{unit:u,paid,siteId:sid});},2000);return;
    }
-   if(lead&&!bs.passed){sfx('gavel');say('sold','\u{1F528} <b>SOLD!</b> To <b>'+RIVAL[lead].name+'</b> for <b>'+fmt(state.price)+'</b>!','sold');}else if(!lead&&!bs.passed)say('nosale','No bids\u2026 the lot is passed.');
+   if(lead&&!bs.passed){rsay(lead,'win',1,true);sfx('gavel');say('sold','\u{1F528} <b>SOLD!</b> To <b>'+RIVAL[lead].name+'</b> for <b>'+fmt(state.price)+'</b>!','sold');}else if(!lead&&!bs.passed)say('nosale','No bids\u2026 the lot is passed.');
    setTimeout(()=>sfx('lose'),lead&&!bs.passed?350:0);
    const u=unit,sid=unit.siteId,who=lead||null,paid=lead?state.price:0;
    if(lead&&!bs.passed){const b=el('div','bd-sold','<b>SOLD</b><span>to '+RIVAL[lead].name+' for '+fmt(state.price)+'</span>');scene.appendChild(b);}
@@ -1319,7 +1374,7 @@ SCREENS.bid={
    if(!bs.over&&!paused()){
     const l0=Math.ceil(state.left);state.t+=dt;state.left-=dt;bs.acc+=dt;
     if(state.left>0&&state.left<=3&&Math.ceil(state.left)<l0)sfx('tick');
-    if(bs.acc>=.2){bs.acc=0;const was=state.leader,r=rivalStep(unit,state);if(r.bid){sfx(was==='player'?'outbid':'bid');sayBid(r.bid,state.price);}if(r.bid||r.out.length)refresh();if(state.leader==='player'&&activeRivals()===0&&state.left>3.6)state.left=3.6;}
+    if(bs.acc>=.2){bs.acc=0;const was=state.leader,r=rivalStep(unit,state);if(r.bid){sfx(was==='player'?'outbid':'bid');sayBid(r.bid,state.price);rsay(r.bid,'bid',.7);if(was&&was!=='player'&&was!==r.bid)rsay(was,'outbid',.45);}r.out.forEach(id=>rsay(id,'out',.85));if(r.bid||r.out.length)refresh();if(state.leader==='player'&&activeRivals()===0&&state.left>3.6)state.left=3.6;}
     hostTick();$('#bdT',side).style.width=Math.max(0,100*state.left/BID_MAX)+'%';
     if(state.left<=0){state.left=0;finish();}
    }
@@ -1334,6 +1389,29 @@ SCREENS.bid={
 (function(){
 const CSS=`
 .rv-bg{position:absolute;inset:0;width:100%;height:100%}
+.rv-fx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
+.rv-ring{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;border:5px solid var(--rc);opacity:0;animation:rvRing .9s ease-out forwards}
+.rv-rays{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--rc) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 70%);mask:radial-gradient(circle,#000 8%,transparent 70%);opacity:0;animation:rvRays 1.6s ease-out forwards}
+.rv-rays.lg{left:-240px;top:-240px;width:480px;height:480px;animation-duration:2.4s}
+.rv-sp{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:var(--rc);border:1.5px solid #fff;opacity:0;animation:rvSp .9s ease-out forwards}
+.rv-spec{position:absolute;left:0;right:0;top:19%;text-align:center;z-index:9;pointer-events:none;animation:rvSpec 1.5s forwards}
+.rv-spec b{display:block;font-size:36px;font-weight:800;color:var(--rc);text-shadow:0 4px 0 var(--outline),0 0 18px var(--rc)}
+.rv-spec span{display:block;font-size:22px;font-weight:800;color:#fff;text-shadow:0 3px 0 var(--outline)}
+.rv-spec.k3 b{font-size:48px}.rv-spec.k4 b{font-size:66px;letter-spacing:2px}.rv-spec.k2{animation-duration:1.1s}.rv-spec.k4{animation-duration:2.6s}.rv-spec.k3{animation-duration:2s}
+.rv-flash{position:absolute;inset:0;z-index:8;background:radial-gradient(circle,#fff 0,rgba(255,224,102,.75) 40%,rgba(255,201,51,0) 80%);pointer-events:none;animation:rvFlash .9s ease-out forwards}
+.rv-spot{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--sx) var(--sy),rgba(6,4,16,0) 0,rgba(6,4,16,0) 7%,rgba(6,4,16,.78) 30%);animation:rvSpotIn .3s forwards}
+.rv-spot i{position:absolute;left:var(--sx);top:var(--sy);width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid var(--rc);animation:rvPulse .5s ease-in-out infinite}
+.shk{animation:rvSceneShake .45s}
+.rv-it.ep .ic{animation:rvGlow 1.8s ease-in-out infinite}.rv-it.lg .ic{animation:rvGlow 1.1s ease-in-out infinite}
+@keyframes rvRing{0%{transform:scale(.3);opacity:.95}100%{transform:scale(11);opacity:0}}
+@keyframes rvRays{0%{opacity:0;transform:rotate(0) scale(.4)}20%{opacity:.75}100%{opacity:0;transform:rotate(80deg) scale(1.1)}}
+@keyframes rvSp{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(225deg) scale(.3)}}
+@keyframes rvSpec{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.15)}28%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes rvFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes rvSpotIn{from{opacity:0}to{opacity:1}}
+@keyframes rvPulse{0%,100%{transform:scale(.8);opacity:.9}50%{transform:scale(1.25);opacity:.4}}
+@keyframes rvSceneShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-6px,3px)}30%{transform:translate(5px,-4px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(3px,3px)}80%{transform:translate(-2px,1px)}}
+@keyframes rvGlow{0%,100%{filter:drop-shadow(0 0 6px var(--rc)) drop-shadow(0 4px 0 rgba(0,0,0,.25));transform:scale(1)}50%{filter:drop-shadow(0 0 16px var(--rc)) drop-shadow(0 0 28px var(--rc)) drop-shadow(0 4px 0 rgba(0,0,0,.25));transform:scale(1.07)}}
 .rv-dig{position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(10,8,24,.55);transition:opacity .5s}.rv-dig.off{opacity:0}
 .rv-ds{position:absolute;left:50%;bottom:11%;width:470px;height:250px;transform:translateX(-50%)}
 .rv-dw{position:absolute;left:0;bottom:0;width:100px;height:100px;animation:rvBob .42s ease-in-out infinite}.rv-dw svg{width:100%;height:100%}
@@ -1424,6 +1502,29 @@ SCREENS.reveal={
   const G=$('#rvG',scene),L=$('#rvL',side),Cap=$('#rvCap',scene),Tot=$('#rvTot',scene);
   const later=(fn,ms)=>{rs.timers.push(setTimeout(fn,ms*rs.speed));};
   let shown=0,idx=0;
+  // Rarity celebrations: rare = ring + sparkles, epic = rays + shockwaves + shake, legendary = flash + big rays + gold confetti. Epic/legendary get a spotlight beat first.
+  function fx(t,rar,def){
+   const k=rar.idx,box=el('div','rv-fx');box.style.setProperty('--rc',rar.color);
+   let h=k>=3?'<i class="rv-rays'+(k>=4?' lg':'')+'"></i>':'';
+   for(let n=0;n<(k>=4?3:k>=3?2:1);n++)h+='<i class="rv-ring" style="animation-delay:'+(n*.18)+'s"></i>';
+   box.innerHTML=h;
+   const sp=k>=4?18:k>=3?12:7;
+   for(let n=0;n<sp;n++){const a=Math.PI*2*n/sp+Math.random()*.4,d=50+Math.random()*(k>=4?120:80),q=el('i','rv-sp');q.style.setProperty('--x',Math.cos(a)*d+'px');q.style.setProperty('--y',Math.sin(a)*d+'px');q.style.animationDelay=Math.random()*.15+'s';box.appendChild(q);}
+   t.insertBefore(box,t.firstChild);setTimeout(()=>box.remove(),k>=4?2700:1600);
+   if(k>=3)t.classList.add(k>=4?'lg':'ep');
+   const nm=['','','RARE FIND!','EPIC FIND!','LEGENDARY!'][k];
+   const b=el('div','rv-spec k'+k,'<b>'+nm+'</b>'+(k>=3?'<span>'+def.name+'</span>':''));b.style.setProperty('--rc',rar.color);scene.querySelectorAll('.rv-spec').forEach(n=>n.remove());scene.appendChild(b);setTimeout(()=>b.remove(),k>=4?2700:k>=3?2100:1200);
+   if(k>=3){scene.classList.remove('shk');void scene.offsetWidth;scene.classList.add('shk');}
+   if(k>=4){const fl=el('div','rv-flash');scene.appendChild(fl);setTimeout(()=>fl.remove(),1000);
+    const cols=['#ffc933','#ffe066','#fff3b0','#ff9d2e'];
+    for(let i=0;i<36;i++){const f=el('div','rv-cf');f.style.left=Math.random()*100+'%';f.style.background=cols[i%4];f.style.animationDuration=(1.3+Math.random()*1.4)+'s';f.style.animationDelay=Math.random()*.4+'s';scene.appendChild(f);setTimeout(()=>f.remove(),3400);}}
+   sfx(k>=4?'legend':k>=3?'epic':'rare');
+  }
+  function spot(e,ms,cb){
+   const pt=e.sub?e.par:e.it,ov=el('div','rv-spot'),rar=rarityOf(ITEM[e.it.itemId].rarity);
+   ov.style.setProperty('--sx',(pt.px*100)+'%');ov.style.setProperty('--sy',(pt.py*100)+'%');ov.style.setProperty('--rc',rar.color);ov.innerHTML='<i></i>';
+   scene.appendChild(ov);sfx('build');later(()=>{ov.remove();cb();},ms);
+  }
   function addEntry(e){
    const it=e.it,def=ITEM[it.itemId],rar=rarityOf(def.rarity),isNew=!watch&&res.newItemIds.indexOf(it.itemId)>=0&&!it.fake;
    const sz=SPR[e.sub?sizeOf(def):it.size];
@@ -1433,10 +1534,11 @@ SCREENS.reveal={
    else{t.style.left=(it.px*100)+'%';t.style.top=(it.py*100)+'%';t.style.zIndex=Math.round(it.py*100);}
    t.innerHTML='<span class="pr">'+pv(it.value)+'</span><div class="ic">'+icn(it.itemId,sz)+'</div>'+(it.fake?'<span class="bd f">FAKE</span>':isNew?'<span class="bd">NEW</span>':'');
    G.appendChild(t);void t.offsetWidth;t.classList.add('in');
+   const k=it.fake?0:rar.idx;if(!rs.skip&&k>=2)fx(t,rar,def);
    const r=el('div','rv-r'+(it.fake?' fk':'')+(e.sub?' sub':''));r.style.background=rar.color+'26';
    r.innerHTML='<span class="i">'+icn(it.itemId,26)+'</span><span class="n">'+def.name+(isNew?' \u2605':'')+'</span><span class="v">'+pv(it.value)+'</span>';
    L.appendChild(r);L.scrollTop=L.scrollHeight;
-   shown+=it.value;Tot.textContent='Found: '+fmt(shown);if(!rs.skip)sfx(it.fake?'lose':it.chest&&it.chest.bonus.length?'chest':'coin');
+   shown+=it.value;Tot.textContent='Found: '+fmt(shown);if(!rs.skip&&!(!it.fake&&rar.idx>=2))sfx(it.fake?'lose':it.chest&&it.chest.bonus.length?'chest':'coin');
   }
   function finish(){
    if(rs.done)return;rs.done=true;
@@ -1466,11 +1568,13 @@ SCREENS.reveal={
   function step(){
    if(!rs)return;
    if(idx>=seq.length){later(finish,500);return;}
-   const e=seq[idx++];addEntry(e);
-   later(step,(e.it.chest&&e.it.chest.bonus.length?1000:seq.length>9?460:620));
+   const e=seq[idx++],k=e.it.fake?0:rarityOf(ITEM[e.it.itemId].rarity).idx;
+   const gap=(e.it.chest&&e.it.chest.bonus.length?1000:seq.length>9?460:620)+(k>=4?1700:k>=3?950:k>=2?350:0);
+   if(k>=3&&!rs.skip)spot(e,k>=4?1100:650,()=>{addEntry(e);later(step,gap);});
+   else{addEntry(e);later(step,gap);}
   }
   sk.onclick=()=>{if(!rs||rs.done)return;rs.skip=true;rs.speed=0;rs.timers.forEach(clearTimeout);rs.timers=[];
-   Cap.style.display='none';dig.remove();
+   Cap.style.display='none';dig.remove();scene.querySelectorAll('.rv-spot,.rv-spec,.rv-flash').forEach(n=>n.remove());
    while(idx<seq.length)addEntry(seq[idx++]);finish();};
   nx.onclick=()=>go('scan',{siteId:unit.siteId});hq.onclick=()=>go('hq');
   // Digging beat: the miner swings a pickaxe at a mound of the site's soil, dirt flies, the mound shrinks, then the finds pop out.

@@ -3,8 +3,8 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.1.7-M11`   (also written in the first comment of index.html; bump on every change)
-- Handoff revision: H20
+- Build ID: `1.1.9-M11`   (also written in the first comment of index.html; bump on every change)
+- Handoff revision: H22
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
 
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.1.7-M11 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
+| index.html | build 1.1.9-M11 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -106,6 +106,10 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-17 · - · L3+L2 · 1.1.6-M11 · bid: auctioneer moved from the scene into a compact card at the top of the right panel (`.bd-hc`, panel gets class `bd-col` with tighter row/button sizes); reveal: ~2.5s digging beat before the finds pop (miner avatar of the buyer, pickaxe swing, flying soil chips in the site's strata colours, shrinking mound, `dig` sfx; Skip removes it); finds start at 2.7s instead of 1.5s · next: playtest feedback
 
 - 2026-12-17 · - · L2 · 1.1.7-M11 · more hooks: `rarityW` raised on all 10 sites (e.g. quarry 52/28/13/5/2, river 38/30/19/9/4, cavern 16/26/30/18/10); 8 new items so no early site lacks epic/legendary (quarry: fossil_crab R, giant_trilobite E, golden_geode L; river: black_pearl E, motherlode L; mine: ruby_ore E, star_sapphire L; ruins: jade_idol E); `vmul` rescaled per site so the median unit stays ≈ old median x1.15 (quarry 0.76, river 1.52, badlands 1.43, mine 5.25, battlefield 15.46, amber 23.45, ruins 75.27, arctic 111.5, crater 532.5, cavern 636.8). Sim (1500 units/site): units with >=1 rare+ item quarry 21%->59%, river 59%->78%, others 72-90% -> 91-100%; p90 now exceeds site vmax at early sites (jackpot tail) · next: playtest, watch early-site profits
+
+- 2026-12-17 · - · L3 · 1.1.8-M11 · reveal: rarity celebrations in SCR_REVEAL (`fx`, `spot`): rare = ring burst + sparkles + 'RARE FIND!'; epic = spotlight beat 0.65s + rays + shockwaves + scene shake + banner with item name; legendary = spotlight 1.1s + flash + big gold rays + gold confetti + 'LEGENDARY!' banner, item keeps a pulsing glow; extra pause after each (0.35/0.95/1.7s); new sfx `rare`, `epic`, `legend`, `build`; Skip removes all effects · next: playtest
+
+- 2026-12-18 · - · L3 · 1.1.9-M11 · bid: Bid/OK no longer disabled when cash is short (button gets `.poor` look); clicking it runs `noMoney()` = buzzer sfx `nomoney`, red button shake + 'Not enough cash!' label, top-bar cash chip shake, host line, wallet overlay in the scene with flying bills and 'You have X - need Y', and a rival taunt. Rival chatter: `RQ` line table per rival id (bid/outbid/out/win/lose/taunt) shown by `rsay()` as a speech bubble to the left of the rival's avatar row (max 2 at once, ~2.4s) · next: playtest
 
 ## 8. Known issues / notes for next account
 - Already in M0 (L1): `SCREENS`, `go`, `stubScreen(name,title,milestone)` (BOOT registers stubs only for screens not yet defined), `addCash`, `addXp`, `xpToNext`, `rankName`, `RANKS`, `openModal/closeModal`, `avatarSVG(o)`, `LOGO_SVG`, `showHelp`, `window.BD` debug handle. Dev: `BD.addCash(n)`, `BD.addXp(n)`, `BD.resetSave()`.

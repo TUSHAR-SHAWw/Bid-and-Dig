@@ -191,3 +191,5 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-16 · M11c · themed room per site (10 themes: quarry yard, river bank, desert mesa, mine shaft, battlefield, amber forest, ruins, arctic, crater, crystal cavern) · build 1.1.2-M11 · next: user playtest
 - 2026-12-16 · M11d · open-ground sites (no dark room); lidar = holograms, probe = rarity/estimate, X-ray = exact identity · build 1.1.3-M11 · next: user playtest
 - 2026-12-17 · M11 · Hook tuning: rarity weights raised on every site + epic/legendary items added to quarry/river/mine/ruins, vmul rescaled to keep median unit value (see handoff H20) · build 1.1.7-M11
+- 2026-12-17 · M11 · Rare/epic/legendary reveal animations + sfx (handoff H21) · build 1.1.8-M11
+- 2026-12-18 · M11 · No-money bid animation + rival speech bubbles (handoff H22) · build 1.1.9-M11
