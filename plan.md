@@ -197,3 +197,5 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-18 · M12 · juice/polish pass: hover/press, transitions, animated bg, particles, cash/XP popups, shake (handoff H24) · build 1.2.2-M12
 - 2026-12-18 · M12 · Reveal dig beat redone as cracking ground that bursts into shards (handoff H25) · build 1.2.2-M12
 - 2026-12-18 · M12 · Reveal dig beat changed to an excavator scoop (handoff H26) · build 1.2.2-M12
+- 2026-12-18 · ART · art_v2.js merged into index.html (78 item shapes + ART_ID map, all 170 items) · build 1.2.3-M12
+- 2026-12-18 · ART · site art redone: 10 card scenes (SCN) + rebuilt in-game backdrops (lit/glow helpers, per-site scenery, ground textures, sign) · build 1.2.4-M12
