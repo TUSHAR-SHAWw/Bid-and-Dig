@@ -165,7 +165,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 
 ## 10. Status (update every turn)
 - Current milestone: **M11 done (Scan + Reveal redesign). Waiting for user playtest.**
-- File: `index.html` — build 1.0.0-M10, 137 KB, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
+- File: `index.html` — build 1.2.2-M12, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
 - Last turn summary: M10 QA. All 10 sites played by clicking; save/reload, M8 save, damaged save, blocked storage all pass; no console errors. Fixed: Ancient Chest never appeared (now weight 0.1 on ruins, arctic, crater, cavern: PROPOSED, confirm), drag across a site card started a dig, price tags and "Time's up!" hidden behind the unit label, HQ/dig labels unstyled until first scan, streak dots under the button, mission typo and raw profit numbers. Not verified: sound by ear, a real phone.
 - Blockers / waiting on user: playtest feedback; confirm Ancient Chest rate. User decided: leave late-game cash pile-up as it is.
 
@@ -193,3 +193,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-17 · M11 · Hook tuning: rarity weights raised on every site + epic/legendary items added to quarry/river/mine/ruins, vmul rescaled to keep median unit value (see handoff H20) · build 1.1.7-M11
 - 2026-12-17 · M11 · Rare/epic/legendary reveal animations + sfx (handoff H21) · build 1.1.8-M11
 - 2026-12-18 · M11 · No-money bid animation + rival speech bubbles (handoff H22) · build 1.1.9-M11
+- 2026-12-18 · M11 · lidar/X-ray proposal confirmed; Ancient Chest weight 0.1 -> 0.2 on ruins, arctic, crater, cavern (handoff H23) · build 1.1.10-M11
+- 2026-12-18 · M12 · juice/polish pass: hover/press, transitions, animated bg, particles, cash/XP popups, shake (handoff H24) · build 1.2.2-M12
+- 2026-12-18 · M12 · Reveal dig beat redone as cracking ground that bursts into shards (handoff H25) · build 1.2.2-M12
+- 2026-12-18 · M12 · Reveal dig beat changed to an excavator scoop (handoff H26) · build 1.2.2-M12

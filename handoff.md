@@ -3,8 +3,8 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.1.9-M11`   (also written in the first comment of index.html; bump on every change)
-- Handoff revision: H22
+- Build ID: `1.2.2-M12`   (also written in the first comment of index.html; bump on every change)
+- Handoff revision: H26
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
 
@@ -15,15 +15,15 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.1.9-M11 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
+| index.html | build 1.2.2-M12 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
 
 ## 3. NEXT TASK (exact)
 No milestone left. User will playtest 1.1.0 (new Scan + Reveal) and reply; act on that feedback only.
-M11 PROPOSED (confirm with user): lidar reach = 60% base, +25% Lidar Range (old Ground Radar, Lv. 10), +15% Survey Drone perk; new equipment `xray` (X-ray Battery, Lv. 5, costs 8k/90k/1.5M, 1→4 scans per unit); the inspection clock starts after the 1.7s lidar ping and pauses while X-ray is on (3.2s per scan); estimate price on lit finds still needs Geologist Report (no report = rarity only).
-To confirm with user: Ancient Chest rate (PROPOSED `chestW[4]=0.1` on ruins, arctic, crater, cavern).
+M11 CONFIRMED by user (2026-12-18): lidar reach = 60% base, +25% Lidar Range (old Ground Radar, Lv. 10), +15% Survey Drone perk; new equipment `xray` (X-ray Battery, Lv. 5, costs 8k/90k/1.5M, 1→4 scans per unit); the inspection clock starts after the 1.7s lidar ping and pauses while X-ray is on (3.2s per scan); estimate price on lit finds still needs Geologist Report (no report = rarity only).
+Ancient Chest rate CONFIRMED: `chestW[4]=0.2` on ruins, arctic, crater, cavern (was 0.1; user chose 0.2).
 User decisions (keep): Rebirth at Lv. 15, +10% resale each, perks re-lock; purchases keep $100; win about 1 in 2; Lv. 15 after 5+ hours; late-game cash pile-up stays as it is.
 Not verified: sound by ear, a real phone. `window.BD` debug handle (addCash, addXp, resetSave) is still in the build.
 
@@ -110,6 +110,14 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-17 · - · L3 · 1.1.8-M11 · reveal: rarity celebrations in SCR_REVEAL (`fx`, `spot`): rare = ring burst + sparkles + 'RARE FIND!'; epic = spotlight beat 0.65s + rays + shockwaves + scene shake + banner with item name; legendary = spotlight 1.1s + flash + big gold rays + gold confetti + 'LEGENDARY!' banner, item keeps a pulsing glow; extra pause after each (0.35/0.95/1.7s); new sfx `rare`, `epic`, `legend`, `build`; Skip removes all effects · next: playtest
 
 - 2026-12-18 · - · L3 · 1.1.9-M11 · bid: Bid/OK no longer disabled when cash is short (button gets `.poor` look); clicking it runs `noMoney()` = buzzer sfx `nomoney`, red button shake + 'Not enough cash!' label, top-bar cash chip shake, host line, wallet overlay in the scene with flying bills and 'You have X - need Y', and a rival taunt. Rival chatter: `RQ` line table per rival id (bid/outbid/out/win/lose/taunt) shown by `rsay()` as a speech bubble to the left of the rival's avatar row (max 2 at once, ~2.4s) · next: playtest
+
+- 2026-12-18 · - · L2 · 1.1.10-M11 · user confirmed the lidar/X-ray proposal as is; Ancient Chest weight doubled (`chestW[4]` 0.1 -> 0.2 on ruins, arctic, crater, cavern) · next: playtest
+
+- 2026-12-18 · - · all · 1.2.0-M12 · juice/polish pass (user: all screens, medium; no sound work): CSS block `M12 JUICE / POLISH` + `SECTION: FX` before BOOT. Button hover/press, card hover lift, screen fade-in (`#view.vin` in go()), animated aurora bg + vignette + dust motes (canvas `#fxc`), `refreshTop` wrapper (rolling cash count, +$/-$ popups, coin burst, XP glow + '+N XP', level-up burst, screen shake on big gains; honours `topHold`), click sparks, bid-amount pulse (`#bdA`), red vignette when bid timer < 28% (`.bd-bar i`), X-ray glow. Not playtested/syntax-checked · next: playtest
+
+- 2026-12-18 · - · L4 · 1.2.1-M12 · SCR_REVEAL dig beat redone (user: old one looked cheap and did not show the site being dug): no miner/pickaxe/mound; the site's strata ground (3 hard bands + speckle) covers the lower 66% of the scene, rumbles 1.5s, gold cracks spread from the centre, at 1.5s it bursts into 6 clip-path shards + 34 dirt chips + gold flash + scene shake, finds pop at 2.7s (timings unchanged). Not playtested/syntax-checked · next: playtest
+
+- 2026-12-18 · - · L4 · 1.2.2-M12 · SCR_REVEAL dig beat redone again (user rejected the ground-crack burst, chose the excavator scoop): site strata ground = 3 slabs (`.rv-sl`) over the lower 66% of the scene; an excavator (`.rv-ex`, div/SVG art, boom/stick/bucket keyframes `rvBm/rvSk/rvBk`) drives along and scoops one slab per bite (3 bites, 700ms apart from 200ms), slab shrinks away + dirt chips, finds pop at 2.7s. Not playtested/syntax-checked · next: playtest
 
 ## 8. Known issues / notes for next account
 - Already in M0 (L1): `SCREENS`, `go`, `stubScreen(name,title,milestone)` (BOOT registers stubs only for screens not yet defined), `addCash`, `addXp`, `xpToNext`, `rankName`, `RANKS`, `openModal/closeModal`, `avatarSVG(o)`, `LOGO_SVG`, `showHelp`, `window.BD` debug handle. Dev: `BD.addCash(n)`, `BD.addXp(n)`, `BD.resetSave()`.
