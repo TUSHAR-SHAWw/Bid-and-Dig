@@ -1,0 +1,121 @@
+# HANDOFF.md — Bid and Dig (multi-account build)
+
+> Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
+> Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
+
+- Build ID: `1.1.7-M11`   (also written in the first comment of index.html; bump on every change)
+- Handoff revision: H20
+- Last updated by: account label = (fill in, e.g. A / B / C)
+- Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
+
+## 1. Start-of-session prompt (user pastes this in a new chat/account)
+> Upload `plan.md`, `handoff.md`, `index.html`. Then say: "Continue from handoff.md. I am account <X>, lane <L#>." 
+> Claude must: read handoff.md, plan.md §0 rules, then work ONLY in the lane's sections. Reply format: no step explanations, final quick summary (max 5 lines). At the end present all three files (plan.md, handoff.md, index.html) every turn.
+
+## 2. Current state
+| Item | State |
+|------|-------|
+| index.html | build 1.1.7-M11 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
+| Milestones done | M0–M10 (all) |
+| Known bugs | none |
+| Blocked on | user playtest of the new Scan/Reveal |
+
+## 3. NEXT TASK (exact)
+No milestone left. User will playtest 1.1.0 (new Scan + Reveal) and reply; act on that feedback only.
+M11 PROPOSED (confirm with user): lidar reach = 60% base, +25% Lidar Range (old Ground Radar, Lv. 10), +15% Survey Drone perk; new equipment `xray` (X-ray Battery, Lv. 5, costs 8k/90k/1.5M, 1→4 scans per unit); the inspection clock starts after the 1.7s lidar ping and pauses while X-ray is on (3.2s per scan); estimate price on lit finds still needs Geologist Report (no report = rarity only).
+To confirm with user: Ancient Chest rate (PROPOSED `chestW[4]=0.1` on ruins, arctic, crater, cavern).
+User decisions (keep): Rebirth at Lv. 15, +10% resale each, perks re-lock; purchases keep $100; win about 1 in 2; Lv. 15 after 5+ hours; late-game cash pile-up stays as it is.
+Not verified: sound by ear, a real phone. `window.BD` debug handle (addCash, addXp, resetSave) is still in the build.
+
+## 4. Parallel lanes (multi-account)
+Rule: an account edits ONLY the section markers it owns. M0 (L1) must be finished first; after that L2–L5 can run in parallel against the contracts in §5.
+| Lane | Owns sections (markers in index.html) | Depends on | Status |
+|------|----------------------------------------|-----------|--------|
+| L1 Frame | UI_FRAME, STATE_SAVE, BOOT, AUDIO, SCR_HELP, head/CSS | — | DONE (M0) |
+| L2 Data | DATA_RARITY, DATA_ITEMS, DATA_SITES, DATA_RIVALS, DATA_UPGRADES, DATA_MISSIONS, ECON, UNIT_GEN | L1 contracts only | data DONE (M1); ECON + UNIT_GEN DONE (M3); `rivalStep`/`askPrice` DONE (M4) |
+| L3 Auction | SCR_SITES, SCR_SCAN, SCR_BID | L1, L2 | SCR_SITES DONE (M2), SCR_SCAN DONE (M3); SCR_BID DONE (M4) |
+| L4 Reveal+HQ | SCR_REVEAL, SCR_HQ | L1, L2 | DONE (M5, M6) |
+| L5 Meta+Art | SCR_COLLECTION, SCR_UPGRADES, ART | L1, L2 | DONE (M7); more art shapes in M8 |
+Update the Status column when a lane finishes a unit of work. Content expansion (M8) = L2 + L5 only.
+
+## 5. Contracts (shared interfaces — PROPOSED v1; any change must be logged in §7 and announced here)
+```
+S (global state, saved as 'bidanddig_save_v1'):
+  { v:1, cash:1000, xp:0, level:1, prestige:0,
+    stats:{unitsBought:0,totalProfit:0,bestDeal:0,weeklyProfit:0},
+    collection:{ itemId:count }, upgrades:{ upgradeId:level },
+    missions:{ day:'YYYY-MM-DD', list:[{id,need,have,reward,claimed}] },
+    daily:{ lastClaim:'YYYY-MM-DD', streak:0 },
+    bestFinds:[ {itemId,value} ], settings:{ mute:false }, siteId:null }
+
+Helpers (UI_FRAME): $(sel) ; el(tag,cls,html) ; fmt(n)->'$1,234' ; T(str) ; toast(msg) ; sfx(name)
+Router:   go(screen, params)  // screen in hq|sites|scan|bid|reveal|collection|upgrades|help
+Screens:  SCREENS.<name> = { show(params), hide() }   // each lane registers its own
+Persist:  save() ; load() ; resetSave()
+Data:     RARITY[], ITEMS[], SITES[], RIVALS[], EQUIPMENT[], PRESTIGE[]  (schemas in plan.md §6/§7)
+          + lookups ITEM{} SITE{} RIVAL{} EQUIP{} RARITY_IDX{}, rarityOf(id), COMMON_POOL[], FAKES[], sitePool(siteId), CHEST_ORDER[], SETS[], MISSION_TPL[], DAILY_GIFT, niceNum(n)  (schemas in the comments above each table)
+RNG:      seedRng(n) ; rng() ; rr(a,b) ; ri(a,b) (seedable; use these in UNIT_GEN/AI so units are reproducible)
+Unit:     genUnit(siteId) -> (items also carry shows,cat,size; scan adds px,py)  { id, label, siteId, items:[{itemId,value,fake:false,chest:{bonus:[{itemId,value}]}|null}],
+                               trueValue, openingBid, rivals:[rivalObj] }
+Rivals:   makeRivals(siteId) -> [{id,name,style,wallet,valuation,out:false,bid:0}]
+          rivalStep(unit,state) -> updates rivals for one tick (AI), returns {leaderId,price}
+Economy:  (implemented M3) scanParams() also returns droneSeconds ; bidStep(unit) ; resaleBonus() ; eqLvl(id) ; eqVal(id) ; perkOn(id)
+          nextBid(price,unit) -> number ; resaleValue(unit) -> number ; xpFor(profit,unit) -> number
+          settleUnit(unit,paid) -> { resale, profit, xpGain, leveledUp, newItemIds:[] }
+Scan:     scanParams() -> { seconds, beamRadius(flashlight size), showEstimate:0|1|2, radar:bool, authKit:bool, droneSeconds, lidar:0..1 (ping reach), xrays:n }  (from upgrades)
+          found[] passed from scan to bid is a bit mask per item: 1 lidar blip, 2 lit by flashlight, 4 X-rayed.  ScanView = {renderStatic, drawRoom, drawShutter, layout}  (items get px,py 0..1 on the floor; Reveal reuses them)
+```
+Events: use `document.dispatchEvent(new CustomEvent('bd:<name>',{detail}))` for cross-screen notices (e.g. `bd:levelup`, `bd:cashchange`).
+
+## 6. Merge protocol (when two accounts worked in parallel)
+1. Each account finishes with its own `index.html` (edited only inside its lane's sections).
+2. In ONE chat, upload: `plan.md`, `handoff.md`, both `index.html` files (name them `index_A.html`, `index_B.html`), and say "Merge A and B".
+3. Claude copies each lane's section blocks (between its markers) into one `index.html`, checks contracts in §5, runs a syntax check, bumps Build ID, logs the merge in §7, and presents the 3 files.
+4. Conflicts: if two accounts touched the same marker, the later changelog entry wins unless the user says otherwise; Claude lists the conflict in its summary.
+Tip: keep lanes small and finish one unit of work per chat to make merges trivial.
+
+## 7. Changelog (append-only; newest last; one line each)
+Format: `date · account · lane · build id · what changed · next`
+- 2026-12-16 · - · plan · 0.0.0-placeholder · created plan.md, handoff.md, placeholder index.html · next: M0 (L1)
+- 2026-12-16 · - · L1 · 0.1.1-M0 · M0 skeleton completed + verified headless, added SCREENS.help · next: M1 (L2)
+- 2026-12-16 · - · L2 · 0.2.0-M1 · M1 data tables added (new schema fields: ITEMS.chest/look/set/col/art, SITES.vmul/poolShare/chestP/chestW/ready, cat `chest`); go('help') now opens the popup only (SCREENS.help removed) · next: M2 (L3)
+- 2026-12-16 · - · L3 · 0.3.0-M2 · Sites carousel done (S.siteId set on Go, go('scan',{siteId})); uses `itemIcon(id,size)` if ART defines it, else a colour-chip fallback · next: M3
+- 2026-12-16 · - · L2+L3 · 0.4.0-M3 · UNIT_GEN (genUnit, makeRivals, RNG), ECON (scanParams, bidStep, nextBid, resaleValue, xpFor, settleUnit), SCR_SCAN (canvas tarp + scanner, found/estimate/radar/auth-kit/drone). Also saved the M1 site tuning (SITES vmul/poolShare/rarityW), which an earlier turn had claimed but not written · next: M4
+- 2026-12-16 · - · L2+L3 · 0.5.0-M4 · rivalStep/askPrice/rivalLimit (AI: valuation×dropAt×bluff×boss, sniper late bids, timer +1.5s per bid, max 8s) + SCR_BID (current-bid card, timer bar, rival rows, Bid/custom/Pass, SOLD→reveal, Lost-to modal). Verified: 900 sim auctions clean, UI round no errors · next: M5
+- 2026-12-16 · - · L4 · 0.6.0-M5 · SCR_REVEAL: `go('reveal',{unit,paid,siteId})` calls settleUnit immediately (cash/XP/stats/collection saved), holds the top-bar cash text until the result; dig cover, item+chest-bonus pop with price tags, FAKE/NEW badges, Paid/Resale/Profit, JACKPOT/OUCH, confetti, LEVEL UP, Skip, Next unit → scan, Back to HQ · next: M6
+- 2026-12-16 · - · L4 · 0.7.0-M6 · SCR_HQ + globals `ensureMissions()`, `missionEvent(type,n)` (win|profit|scan|rare|chest), `giftInfo()`; weekly profit resets by `S.stats.weekKey`. Small hooks added outside lane: settleUnit (ECON) calls missionEvent; Scan Start bidding calls missionEvent('scan',1) · next: M7
+- 2026-12-16 · - · L5 · 0.8.0-M7 · global `itemIcon(id,size)` + `shade(hex,p)` + `ART_SHAPES{}` (35 art keys), SCR_COLLECTION (filters by category / site / Found anywhere, `???` silhouettes), SCR_UPGRADES (buy via addCash(-cost), S.upgrades[id]=level; Prestige tab shows perks by level; gauge/permits marked 'later update') · next: M8
+- 2026-12-16 · - · L2+L5 · 0.9.0-M8 · +100 items (mine 12, battlefield 17, amber 14, ruins 14, arctic 15, crater 13, cavern 15), SETS bird/mammoth/saber, `S.badges{}` + set-complete bonus in settleUnit (returns `setsDone`; Reveal banner; Collection shows Sets x/4), 28 new ART_SHAPES, sites 4–10 `ready:true` with tuned vmul/rarityW/chestP/chestW/poolShare .85/n [6,8], new site card icons · next: M9
+
+- 2026-12-16 · - · all · 0.9.1-M9 · new: `doRebirth()`, `canAfford()`, `bidDiscount()`, `paused()`, `topHold`, `openModal(node,lock)`/`closeModal(lock)`, `SFX{}` (+noise), `RIVAL_STRENGTH`, `moneyScale`. Fixed: phone layout drawn too big and cut off (stage now position:fixed), reveal showed new cash/level before the dig, Escape on the lost-auction popup left the player stuck, weekly profit could drop the first sale of a week, scan/bid clocks ran behind help popup or in portrait · next: M10
+
+- 2026-12-16 · - · all · 1.0.0-M10 · QA fixes: chest_ancient obtainable; swipe no longer clicks Go; reveal grid and "Time's up!" moved below unit tab; `.sc-k`/`.sc-bot` moved to global CSS; new `abbrMoney()`; mission text/progress; daily-gift pips · next: playtest feedback
+
+- 2026-12-16 · - · L3+L4+L2 · 1.1.0-M11 · Scan redesigned like Bid Boss: semi-dark room with striped shutter, opening lidar ping (shows where finds are), flashlight shows rarity (+ estimate with Geologist Report), manual X-ray scan reveals exact name/value/fake in a circle; right panel = Inspection countdown + rival 'Inspecting...' rows. Reveal redesigned: lights on, shutter rolls up, finds pop onto the floor with price tags one by one, lowest value first (chest counts with its bonus items), 'Sold to You' banner, Paid/Resale/You made card. Upgrades re-skinned (Brighter Flashlight, Lidar Range, Survey Drone boosts lidar) + new X-ray Battery; scanParams gains lidar/xrays; help text updated · next: playtest feedback
+
+- 2026-12-16 · - · L3+L4 · 1.1.1-M11 · removed the half-open shutter (scan, bid view, reveal); finds are fully invisible until the lidar ping, flashlight or X-ray reaches them; passing or losing a bid now opens the same Reveal (`go('reveal',{unit,paid,siteId,lostTo:rivalId|null,passed})`): rival banner 'Sold to X for $Y', '<Rival> made +$Z', no cash/XP/collection change; no sale shows 'No sale' · next: playtest feedback
+
+- 2026-12-16 · - · L3+L5 · 1.1.2-M11 · each site now has its own themed room (table `TH` in SCR_SCAN: sky, top decoration, ground, wall + floor patterns, side props, lamp, name plaque, wall prop); used by Scan, Bid view and Reveal · next: playtest feedback
+
+- 2026-12-16 · - · L3+L4+L5 · 1.1.3-M11 · sites are now bright open ground (no room, no darkness, no flashlight): sky + far scenery + ground + sign post + side props per site (table `TH`); lidar ping shows blue holograms of finds, the scan probe circle (was flashlight; upgrade renamed Wider Scan Probe) shows full item + rarity/estimate, X-ray unchanged; reveal drops the dark overlay (short 'Unearthing...' beat) · next: playtest feedback
+
+- 2026-12-17 · - · L3+L2 · 1.1.4-M11 · slower auctions: consts `BID_MAX=11, BID_RESET=7, BID_SLOW=3` (ECON, above askPrice) used by rivalStep, playerBid and the SCR_BID timer bar; auctioneer bubble in the bid scene (opening, per-bid calls, idle prompts, 'Going once/twice/Third and final call' at 3.6/2.4/1.2s left, SOLD with gavel); new sfx `gavel`, `call`; SOLD pause before Reveal 2.0s (win) / 1.9s (rival win) · next: playtest feedback
+
+- 2026-12-17 · - · L3 · 1.1.5-M11 · bid: when the player leads and all rivals are out, the auction no longer ends instantly; the clock drops to 3.6s so 'going once / twice / final call / SOLD' always plays, with player-specific wording · next: playtest feedback
+
+- 2026-12-17 · - · L3+L2 · 1.1.6-M11 · bid: auctioneer moved from the scene into a compact card at the top of the right panel (`.bd-hc`, panel gets class `bd-col` with tighter row/button sizes); reveal: ~2.5s digging beat before the finds pop (miner avatar of the buyer, pickaxe swing, flying soil chips in the site's strata colours, shrinking mound, `dig` sfx; Skip removes it); finds start at 2.7s instead of 1.5s · next: playtest feedback
+
+- 2026-12-17 · - · L2 · 1.1.7-M11 · more hooks: `rarityW` raised on all 10 sites (e.g. quarry 52/28/13/5/2, river 38/30/19/9/4, cavern 16/26/30/18/10); 8 new items so no early site lacks epic/legendary (quarry: fossil_crab R, giant_trilobite E, golden_geode L; river: black_pearl E, motherlode L; mine: ruby_ore E, star_sapphire L; ruins: jade_idol E); `vmul` rescaled per site so the median unit stays ≈ old median x1.15 (quarry 0.76, river 1.52, badlands 1.43, mine 5.25, battlefield 15.46, amber 23.45, ruins 75.27, arctic 111.5, crater 532.5, cavern 636.8). Sim (1500 units/site): units with >=1 rare+ item quarry 21%->59%, river 59%->78%, others 72-90% -> 91-100%; p90 now exceeds site vmax at early sites (jackpot tail) · next: playtest, watch early-site profits
+
+## 8. Known issues / notes for next account
+- Already in M0 (L1): `SCREENS`, `go`, `stubScreen(name,title,milestone)` (BOOT registers stubs only for screens not yet defined), `addCash`, `addXp`, `xpToNext`, `rankName`, `RANKS`, `openModal/closeModal`, `avatarSVG(o)`, `LOGO_SVG`, `showHelp`, `window.BD` debug handle. Dev: `BD.addCash(n)`, `BD.addXp(n)`, `BD.resetSave()`.
+- Sites 4–10 are `ready:false`: item pools are empty/thin until M8; their `vmul`/`rarityW` are untuned. Sites 1–3 were simulated (p10–p90 unit value ≈ plan §7 ranges, slightly wide at Badlands).
+- Unit value = sum of rand(min,max) × `SITES[].vmul`; `poolShare` of finds from `sitePool(siteId)`, rest from `COMMON_POOL`; rarity roll via `rarityW` limited to rarities present in the pool. Chest check: `Math.random()<chestP`, then pick by `chestW` over `CHEST_ORDER`; bonus items per `item.chest.n` with rarity boost `item.chest.boost`; `chest_decoy` is fake (n 0). UNIT_GEN (L2) implements this.
+- Fakes: `look` = real item they imitate; value is a few % of it. Authenticity kit flags `fake:true` items.
+- (xpToNext is now tuned, see §3.) PROPOSED (M3): `settleUnit` pays `resale - paid` in one step and does not collect fakes into the collection; level-up XP/xpFor and `xpToNext` are placeholders (first unit can already level up). Scan timer ending does not auto-open bidding; the player presses Start bidding.
+- PROPOSED (M2): Go is allowed even if cash < start bid (the bid shows red on the card); change if you want it blocked.
+
+## 9. Rules reminder (from the user)
+- No step-by-step explanations; end each turn with a quick summary (max 5 lines).
+- Ask before assuming missing inputs. No ads, no platform SDK. Landscape only. Single file `index.html`.
+- Present all three files every turn: plan.md, handoff.md, index.html.
