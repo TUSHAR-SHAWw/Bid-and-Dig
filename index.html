@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.4.0-M14 | last milestone: M13 (sound pass: full SFX set + music loop) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.4.1-M14 | last milestone: M14 (rename Auctions to Find Dig Sites, taller site art) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1229,7 +1229,7 @@ function render(){
   +(nx?'Reach Lv. '+nx.lvl+' ('+rankName(nx.lvl)+') to unlock <span style="color:var(--yellow)">'+nx.name+'</span>':'All sites unlocked!')+'</div>';
  side.appendChild(gl);
  const sp=el('div');sp.style.flex='1';side.appendChild(sp);
- const a=el('button','btn big','Auctions');a.onclick=()=>go('sites');
+ const a=el('button','btn big','Find Dig Sites');a.onclick=()=>go('sites');
  const row=el('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px';
  const u=el('button','btn dark','Upgrades'),co=el('button','btn dark','Collection'),rb=el('button','btn dark','Rebirth');
  [u,co,rb].forEach(b=>b.style.cssText='font-size:16px;padding:10px 6px');
@@ -1268,7 +1268,7 @@ const CSS=`
 .strk{display:flex;gap:18px;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .scard{flex:none;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;height:100%}
 .scard.lock .sbody,.scard.lock .sart svg{filter:saturate(.35) brightness(.7)}
-.sart{position:relative;height:104px;flex:none;border-bottom:3px solid var(--outline)}
+.sart{position:relative;height:150px;flex:none;border-bottom:3px solid var(--outline)}
 .sart svg{display:block;width:100%;height:100%}
 .sname{position:absolute;left:12px;right:12px;bottom:8px;font-weight:800;font-size:22px;text-shadow:0 2px 0 var(--outline),0 0 8px var(--outline)}
 .slvl{position:absolute;top:8px;right:10px;background:#0a0716cc;border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}
@@ -1311,7 +1311,7 @@ function art(s){
  const sc=SCN[s.id]||SCN.quarry,id='k'+s.id;
  const P=(d,f,w)=>'<path d="'+d+'" fill="'+f+'" stroke="#14102a" stroke-width="'+(w==null?2.5:w)+'" stroke-linejoin="round" stroke-linecap="round"/>';
  const Q=x=>x;
- return '<svg viewBox="0 0 360 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sc.sky[0]+'"/><stop offset="1" stop-color="'+sc.sky[1]+'"/></linearGradient><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0618" stop-opacity="0"/><stop offset="1" stop-color="#0a0618" stop-opacity=".62"/></linearGradient></defs><rect width="360" height="104" fill="url(#'+id+')"/>'+sc.b(P,Q,s)+'<rect y="52" width="360" height="52" fill="url(#'+id+'s)"/></svg>';
+ return '<svg viewBox="0 -46 360 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sc.sky[0]+'"/><stop offset="1" stop-color="'+sc.sky[1]+'"/></linearGradient><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0618" stop-opacity="0"/><stop offset="1" stop-color="#0a0618" stop-opacity=".62"/></linearGradient></defs><rect y="-46" width="360" height="150" fill="url(#'+id+')"/>'+sc.b(P,Q,s)+'<rect y="40" width="360" height="64" fill="url(#'+id+'s)"/></svg>';
 }
 function stars(n){return '<span class="star"><u>'+'\u2605'.repeat(n)+'</u><s>'+'\u2605'.repeat(5-n)+'</s></span>';}
 function card(s,i){
@@ -2273,7 +2273,7 @@ document.addEventListener('pointerover',function(e){
  load();buildTop();fit();
  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
  window.addEventListener('pagehide',saveNow);
- const stubs={sites:['Auctions','M2'],scan:['Scan','M3'],bid:['Bidding','M4'],reveal:['Reveal','M5'],collection:['Collection','M7'],upgrades:['Upgrades','M7']};
+ const stubs={sites:['Find Dig Sites','M2'],scan:['Scan','M3'],bid:['Bidding','M4'],reveal:['Reveal','M5'],collection:['Collection','M7'],upgrades:['Upgrades','M7']};
  for(const k in stubs){if(!SCREENS[k])stubScreen(k,stubs[k][0],stubs[k][1]);}
  window.BD={S:()=>S,go,save,addCash,addXp,resetSave,SCREENS};
  refreshTop();go('hq');
