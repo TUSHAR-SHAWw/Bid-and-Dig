@@ -39,7 +39,7 @@ Upgrades: Equipment (bought with cash) + Prestige perks (unlock by level).
 - Stage: fixed design size **1200×675 (16:9)**, scaled to fit window (letterbox), landscape only; show "rotate device" overlay in portrait.
 - UI = DOM/CSS (panels, buttons). Dig/scan scene = `<canvas>` (cross-section with strata, scanner light, item sprites).
 - Item art = procedural inline SVG/canvas shapes from a data map (no image files). Flat vector, thick dark outline, Bid Boss-like palette (see §3b); site scenes use earthy tones (sand, clay, slate, teal, amber).
-- Audio = WebAudio synth blips (no files). Mute toggle persisted.
+- Audio = WebAudio synthesis only (no files): ~49 sfx, X-ray hum, one looping music track (16 bars, 104 BPM). Sound button mutes everything; music button toggles music only. Both persisted.
 - Save = `localStorage` key `bidanddig_save_v1` with `{v, cash, xp, level, stats, collection, upgrades, missions, daily, prestige, settings}`; always try/catch; migrate by `v`.
 - **No ads of any kind** (user decision): no ad buttons, no ad stubs, no SDK.
 - Language: English only for now (leave `T()` string helper so translation is possible later).
@@ -165,7 +165,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 
 ## 10. Status (update every turn)
 - Current milestone: **M11 done (Scan + Reveal redesign). Waiting for user playtest.**
-- File: `index.html` — build 1.2.2-M12, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
+- File: `index.html` — build 1.3.0-M13, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
 - Last turn summary: M10 QA. All 10 sites played by clicking; save/reload, M8 save, damaged save, blocked storage all pass; no console errors. Fixed: Ancient Chest never appeared (now weight 0.1 on ruins, arctic, crater, cavern: PROPOSED, confirm), drag across a site card started a dig, price tags and "Time's up!" hidden behind the unit label, HQ/dig labels unstyled until first scan, streak dots under the button, mission typo and raw profit numbers. Not verified: sound by ear, a real phone.
 - Blockers / waiting on user: playtest feedback; confirm Ancient Chest rate. User decided: leave late-game cash pile-up as it is.
 
@@ -199,3 +199,4 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-18 · M12 · Reveal dig beat changed to an excavator scoop (handoff H26) · build 1.2.2-M12
 - 2026-12-18 · ART · art_v2.js merged into index.html (78 item shapes + ART_ID map, all 170 items) · build 1.2.3-M12
 - 2026-12-18 · ART · site art redone: 10 card scenes (SCN) + rebuilt in-game backdrops (lit/glow helpers, per-site scenery, ground textures, sign) · build 1.2.4-M12
+- 2026-12-19 · AUDIO · sound pass: full sfx set for every screen/event, music loop + music toggle, hover/screen/popup/cash sounds via SOUND_HOOKS · build 1.3.0-M13

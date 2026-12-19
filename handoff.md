@@ -3,7 +3,7 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.2.4-M12`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.3.0-M13`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H26
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.2.4-M12 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer) |
+| index.html | build 1.3.0-M13 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -25,7 +25,7 @@ No milestone left. User will playtest 1.1.0 (new Scan + Reveal) and reply; act o
 M11 CONFIRMED by user (2026-12-18): lidar reach = 60% base, +25% Lidar Range (old Ground Radar, Lv. 10), +15% Survey Drone perk; new equipment `xray` (X-ray Battery, Lv. 5, costs 8k/90k/1.5M, 1→4 scans per unit); the inspection clock starts after the 1.7s lidar ping and pauses while X-ray is on (3.2s per scan); estimate price on lit finds still needs Geologist Report (no report = rarity only).
 Ancient Chest rate CONFIRMED: `chestW[4]=0.2` on ruins, arctic, crater, cavern (was 0.1; user chose 0.2).
 User decisions (keep): Rebirth at Lv. 15, +10% resale each, perks re-lock; purchases keep $100; win about 1 in 2; Lv. 15 after 5+ hours; late-game cash pile-up stays as it is.
-Not verified: sound by ear, a real phone. `window.BD` debug handle (addCash, addXp, resetSave) is still in the build.
+Not verified: sound by ear (M13 sounds only tested in Node with a mock WebAudio), a real phone. `window.BD` debug handle (addCash, addXp, resetSave) is still in the build.
 
 ## 4. Parallel lanes (multi-account)
 Rule: an account edits ONLY the section markers it owns. M0 (L1) must be finished first; after that L2–L5 can run in parallel against the contracts in §5.
@@ -133,3 +133,4 @@ Format: `date · account · lane · build id · what changed · next`
 - Present all three files every turn: plan.md, handoff.md, index.html.
 - 2026-12-18 · - · ART · 1.2.3-M12 · art_v2.js merged into index.html: replaces the old ART_SHAPES/itemIcon section (78 shape keys + ART_ID map covering all 170 items; shade() and LOGO_SVG kept). Verified in Node: all 170 item icons render, script syntax OK. Not playtested in a browser · next: playtest
 - 2026-12-18 · - · SITES+ART · 1.2.4-M12 · site art redone: sites-screen card art is now `SCN{}` (10 hand-drawn SVG scenes, one per site, drawn by `art(s)`); in-game backdrop (`drawBackdrop`/`drawScenery`/`floorPattern`/`SIDE`/`TH`) rebuilt with shaded props (`lit()`, `glow()` helpers), 3-stop skies, per-site scenery (quarry walls+crane, river banks+stones, banded mesas, mine entrance+headframe, trench+dead trees+wire, amber forest+light rays, ruins ziggurat+arch+palms, ice peaks+aurora, crater rim+meteor streaks, crystal cavern+beams), new ground textures, better sign, vignette. New side prop `tree` (amber). Verified by rendering all 10 in Node; not playtested in a browser · next: playtest
+- 2026-12-19 · - · AUDIO · 1.3.0-M13 · sound pass (user: synthesized WebAudio, one music loop, push to main). `SECTION: AUDIO` rewritten: buses (sfx `_sb`, music `_mb`) -> master -> compressor; helpers `tone/noise/chime/thump/knock/duck`; 49 `SFX{}` entries (UI hover/click/back/swipe/whoosh/page/bell/modal/notify/deny, scan lidar/blip/found/xfound/xon/timeup, auction bid/rbid/outbid/rout/pass/call/gavel, money coin/cashup/spend/buy/upgrade/xp, reveal engine/dig/uncover/pop1/pop2/chest/fake/rare/epic/legend, results win/lose/level/setdone/rebirth); X-ray hum loop `xhum(on)`; music = 16-bar 104 BPM D-minor loop (pad, bass, arp, lead + echo, light drums), lookahead scheduler `musicSync/musicTick`, ducks under big fanfares, pauses when tab hidden or muted. New top-bar music button `#tMusic` (`S.settings.music`, default true); mute silences everything. New `SECTION: SOUND_HOOKS` before BOOT wraps `go/openModal/closeModal/toast/refreshTop` (screen whoosh, popup, toast, cash/XP sounds when no other sound just played) + hover tick. Direct hooks in SCR_SCAN, SCR_BID, SCR_REVEAL, SCR_SITES (swipe), SCR_UPGRADES. Verified in Node: script syntax OK, all 49 sfx and 2 music loops run on a mock AudioContext, every `sfx('name')` in the file exists. Not heard in a browser · next: playtest (balance of music vs sfx volume is by guess: `MUS_VOL` in AUDIO)
