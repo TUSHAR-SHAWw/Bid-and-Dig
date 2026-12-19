@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.5.0-M15 | last milestone: M15 (hands-on dig: tools, brush/chip, timing strike, chest lock-pick) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.5.1-M15 | last milestone: M15 (hands-on dig: tools, brush/chip, timing strike, chest lock-pick; no dig timer) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1851,7 +1851,7 @@ SCREENS.bid={
 };
 })();
 /* ===== SECTION: SCR_DIG (M15) ===== */
-// Hands-on dig between Bid and Reveal. Pick a tool (Shovel / Pick / Brush), clear the dirt off every find, chip rock crusts with a timing bar, pick chest locks.
+// Hands-on dig between Bid and Reveal (no timer). Pick a tool (Shovel / Pick / Brush), clear the dirt off every find, chip rock crusts with a timing bar, pick chest locks.
 // Each find ends with a condition (q). On finish, item values are scaled by q (unit.trueValue recomputed) and Reveal settles the sale as usual.
 (function(){
 const CSS=`
@@ -1941,16 +1941,14 @@ SCREENS.dig={
   scene.innerHTML='<div class="tab">'+unit.label+'</div><canvas class="dg-bg"></canvas><div class="dg-items" id="dgI"></div><div class="dg-fx" id="dgF"></div>'
    +'<div class="sc-bot"><span>'+T(site.name)+'</span><span style="color:var(--yellow)" id="dgCond">Condition: 100%</span></div>';
   const side=el('div','col');
-  side.innerHTML='<div class="dg-ban">Dig time<b id="dgT">0s</b><div class="dg-tb"><i id="dgTb"></i></div></div>'
-   +'<div class="card dg-tools" id="dgTl"></div>'
+  side.innerHTML='<div class="card dg-tools" id="dgTl"></div>'
    +'<div class="card" style="flex:1;min-height:0;padding:12px 14px;overflow:hidden"><div class="dg-h" id="dgH"></div><div class="dg-h2">Hard rock needs the Pick: tap the rock, then time your strike. Locked chests: tap the lock.</div><div class="dg-pg"><span>Finds cleared</span><b id="dgP">0/0</b></div></div>';
   const rush=el('button','btn dark','Rush the rest (\u221215%)');side.appendChild(rush);
   c.append(scene,side);view.appendChild(c);
   if(window.ScanView)ScanView.layout(unit);
   const bgc=$('canvas.dg-bg',scene),draw=()=>{if(window.ScanView)ScanView.drawRoom(bgc,unit);};draw();
   const G=$('#dgI',scene),F=$('#dgF',scene);
-  const secs=Math.round(26+6*unit.items.length+10*unit.items.filter(i=>i.chest).length);
-  ds={unit,paid,ms:[],tool:'shovel',t:secs,T:secs,modal:false,fin:false,done:0,last:performance.now(),onResize:draw,ov:null,press:null,drag:null,lastSfx:0,lastChip:0};
+  ds={unit,paid,ms:[],tool:'shovel',modal:false,fin:false,done:0,last:performance.now(),onResize:draw,ov:null,press:null,drag:null,lastSfx:0,lastChip:0};
   window.addEventListener('resize',draw);
   // ---- helpers
   const sceneXY=(cx,cy)=>{const r=scene.getBoundingClientRect(),k=scene.offsetWidth/Math.max(1,r.width);return{x:(cx-r.left)*k,y:(cy-r.top)*k};};
@@ -1981,7 +1979,7 @@ SCREENS.dig={
   function finishMound(m){
    if(m.done)return;m.done=true;m.phase='done';ds.done++;
    m.el.querySelectorAll('.dg-lab').forEach(n=>n.remove());tag(m);progress();cond();
-   if(ds.done>=ds.ms.length&&!ds.fin)setTimeout(()=>{if(ds&&!ds.fin)finishDig(false);},500);
+   if(ds.done>=ds.ms.length&&!ds.fin)setTimeout(()=>{if(ds&&!ds.fin)finishDig();},500);
   }
   function strike(m){
    if(m.phase!=='crust')return;
@@ -2077,42 +2075,31 @@ SCREENS.dig={
    G.appendChild(e);ds.ms.push(m);
   });
   // ---- finish
-  function finishDig(rushed){
+  function finishDig(){
    if(!ds||ds.fin)return;ds.fin=true;closeOv();
    const before=unit.trueValue;let tv=0;
    ds.ms.forEach(m=>{const it=m.it;it.value=Math.max(1,Math.round(it.value*m.q));it.cond=m.q;tv+=it.value;if(it.chest)it.chest.bonus.forEach(b=>{b.value=Math.max(1,Math.round(b.value*m.qb));tv+=b.value;});});
    unit.trueValue=tv;
    const pc=Math.round(100*tv/Math.max(1,before)),up=pc>=100;
-   const big=el('div','dg-big',(rushed?'TIME!':'DIG COMPLETE')+'<span>Condition '+pc+'%</span>');big.style.color=up?'var(--green)':pc>=90?'var(--yellow)':'var(--red)';scene.appendChild(big);
+   const big=el('div','dg-big','DIG COMPLETE'+'<span>Condition '+pc+'%</span>');big.style.color=up?'var(--green)':pc>=90?'var(--yellow)':'var(--red)';scene.appendChild(big);
    sfx(up?'win':pc>=90?'coin':'lose');
    const u=unit,pd=paid,sid=unit.siteId;
    setTimeout(()=>{if(curScreen==='dig')go('reveal',{unit:u,paid:pd,siteId:sid,dug:true});},2000);
   }
-  function rushAll(timeUp){
+  function rushAll(){
    if(!ds||ds.fin)return;closeOv();
    ds.ms.forEach(m=>{if(m.done)return;m.q=Math.max(.4,m.q*.85);if(m.chest)m.qb=Math.max(.4,m.qb*.8);m.done=true;m.phase='done';ds.done++;
     if(m.cv){m.cv.remove();m.cv=null;}if(m.cr){m.cr.remove();m.cr=null;}if(m.lk){m.lk.remove();m.lk=null;}m.el.querySelectorAll('.dg-lab').forEach(n=>n.remove());tag(m);mchips(m,6,60);});
-   sfx('dig');progress();cond();finishDig(!!timeUp);
+   sfx('dig');progress();cond();finishDig();
   }
-  rush.onclick=()=>{if(ds&&!ds.fin)rushAll(false);};
+  rush.onclick=()=>{if(ds&&!ds.fin)rushAll();};
   // ---- input + clock
   ds.key=e=>{if(!ds)return;
    if(e.key===' '||e.key==='Enter'){if(ds.modal&&ds.press){e.preventDefault();e.stopPropagation();ds.press();}return;}
    if(ds.modal||ds.fin)return;
    const t=Object.keys(TOOLS).find(k=>TOOLS[k].key===e.key);if(t){setTool(t);sfx('click');}};
   document.addEventListener('keydown',ds.key,true);
-  const loop=now=>{
-   if(!ds)return;ds.raf=requestAnimationFrame(loop);
-   const dt=Math.min(.1,(now-ds.last)/1000);ds.last=now;
-   if(ds.fin||ds.modal||paused())return;
-   const t0=ds.t;ds.t-=dt;
-   const T=$('#dgT',side),B=$('#dgTb',side);if(T)T.textContent=Math.max(0,Math.ceil(ds.t))+'s';if(B){B.style.width=Math.max(0,100*ds.t/ds.T)+'%';B.classList.toggle('lo',ds.t<=10);}
-   if(ds.t<=10&&ds.t>0&&Math.ceil(ds.t)<Math.ceil(t0))sfx('tick');
-   if(ds.t<=0){ds.t=0;rushAll(true);}
-  };
   setTool('shovel');progress();cond();
-  {const T=$('#dgT',side);if(T)T.textContent=secs+'s';}
-  ds.raf=requestAnimationFrame(loop);
  },
  hide(){stopDs();}
 };
