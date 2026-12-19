@@ -3,7 +3,7 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.5.1-M15`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.5.2-M15`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H29
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.5.1-M15 (hands-on dig + M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
+| index.html | build 1.5.2-M15 (hands-on dig + M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -120,6 +120,7 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-18 · - · L4 · 1.2.2-M12 · SCR_REVEAL dig beat redone again (user rejected the ground-crack burst, chose the excavator scoop): site strata ground = 3 slabs (`.rv-sl`) over the lower 66% of the scene; an excavator (`.rv-ex`, div/SVG art, boom/stick/bucket keyframes `rvBm/rvSk/rvBk`) drives along and scoops one slab per bite (3 bites, 700ms apart from 200ms), slab shrinks away + dirt chips, finds pop at 2.7s. Not playtested/syntax-checked · next: playtest
 - 2026-12-19 · - · L4 · 1.5.0-M15 · NEW screen SCR_DIG (`go('dig',{unit,paid,siteId})`) between Bid and Reveal (bid win now goes to 'dig'; lost/watch bids still go straight to 'reveal'). Every find is a dirt mound: tools Shovel(1)/Pick(2)/Brush(3), drag to clear dirt (shovel/pick bruise the core, fragile cats fossil/relic/gem take x2; brush is gentle, mostly-brushed finds get +4% polish). Hard cats (ore/meteorite/war/gem) get a rock crust: Pick + timing bar (perfect=-2 hp, good=-1, miss=crack -7%/-12%). Chests get a 3-pin lock-pick dial (clean open +5%, forced open chest x0.85 and bonus x0.75, Smash button = forced). No timer (removed 1.5.1); 'Rush the rest' button = x0.85 on unfinished finds. On finish values are scaled by condition (it.value, chest bonus, it.cond, unit.trueValue) then Reveal runs with `dug:true` (skips the excavator beat). Also: home button 'Auctions' renamed 'Find Dig Sites', site cards art taller (150px). Playtested headless (Chrome/Playwright) · next: tune timer/damage numbers after real play, add dig help text to the ? popup
 - 2026-12-19 · - · L4 · 1.5.1-M15 · SCR_DIG: removed the dig countdown timer (user request): no time bar, no time-up rush, no tick sfx; the dig ends when every find is done or 'Rush the rest' is pressed. Playtested headless · next: with no clock, Shovel vs Brush is a pure risk choice; consider a swing/energy budget if digging feels too easy
+- 2026-12-19 · - · L4 · 1.5.2-M15 · Rival valuations (makeRivals/rivalFactor): replaced RIVAL_STRENGTH*noise with wide under/overshoot bands and a dead zone: f=valuation/trueValue is drawn from [noise[0]*0.55, 0.8] (undershoot, 75%) or [1.2, noise[1]*1.6] (overshoot, 25%), never between 0.8 and 1.2; preferred-category bonus is applied then pushed back out of the zone. Tunables: RIVAL_DEAD, RIVAL_SPREAD, RIVAL_OVER_CHANCE. Playtested headless (distribution check) · next: playtest win rates, lower RIVAL_OVER_CHANCE if it feels too hard
 
 ## 8. Known issues / notes for next account
 - Already in M0 (L1): `SCREENS`, `go`, `stubScreen(name,title,milestone)` (BOOT registers stubs only for screens not yet defined), `addCash`, `addXp`, `xpToNext`, `rankName`, `RANKS`, `openModal/closeModal`, `avatarSVG(o)`, `LOGO_SVG`, `showHelp`, `window.BD` debug handle. Dev: `BD.addCash(n)`, `BD.addXp(n)`, `BD.resetSave()`.

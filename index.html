@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.5.1-M15 | last milestone: M15 (hands-on dig: tools, brush/chip, timing strike, chest lock-pick; no dig timer) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.5.2-M15 | last milestone: M15 (hands-on dig; no dig timer; wide rival over/undershoot with dead zone near true worth) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -346,7 +346,17 @@ const RIVALS=[
  {id:'crane',name:'Colonel Crane',title:'War relic buyer',style:'colonel',bio:'Collects neutral war relics and pays a premium for them.',preferCat:'war',preferBonus:1.35,budgetMult:1.15,bluffChance:.06,dropAt:.94,noise:[.55,1.25],snipe:false,avatar:{skin:'#e0a880',hair:'#8a8a94',hat:'#5a6a3a',shirt:'#5a6a3a'}},
  {id:'rex',name:'Rookie Rex',title:'Eager newcomer',style:'random',bio:'Still learning the ropes. Hard to predict.',preferCat:null,preferBonus:1,budgetMult:.7,bluffChance:.15,dropAt:1.0,noise:[.4,1.5],snipe:false,avatar:{skin:'#f2b38a',hair:'#d9822b',hat:'#4fd18b',shirt:'#7a5cff'}},
 ];
-const RIVAL_STRENGTH=.8; // scales every rival's private valuation (1 = much harder to win)
+// Rival valuation model (1.5.2): each rival's private valuation = unit.trueValue * f. f is drawn from a wide UNDERSHOOT or OVERSHOOT band and never lands in the
+// dead zone around the true worth, so a rival never 'knows' what the unit is worth. Each rival's own noise:[lo,hi] is stretched by the SPREAD factors.
+const RIVAL_DEAD=[.8,1.2];                 // f is never inside this range (true worth = 1.0)
+const RIVAL_SPREAD={under:.55,over:1.6};   // undershoot floor = noise[0]*under ; overshoot ceiling = noise[1]*over
+const RIVAL_OVER_CHANCE=.25;               // chance a rival overshoots (higher = harder to win)
+function rivalFactor(r,pf){
+ const lo=Math.max(.12,r.noise[0]*RIVAL_SPREAD.under),hi=Math.max(RIVAL_DEAD[1]+.2,r.noise[1]*RIVAL_SPREAD.over);
+ let f=(rng()<RIVAL_OVER_CHANCE?rr(RIVAL_DEAD[1],hi):rr(lo,RIVAL_DEAD[0]))*pf;
+ if(f>RIVAL_DEAD[0]&&f<RIVAL_DEAD[1])f=f<1?RIVAL_DEAD[0]-rr(0,.1):RIVAL_DEAD[1]+rr(0,.1);   // preferred-category bonus can nudge into the zone: push back out
+ return f;
+}
 const RIVAL={};RIVALS.forEach(r=>{RIVAL[r.id]=r;});
 /* ===== SECTION: DATA_UPGRADES ===== */
 // Equipment (bought with cash). cost[i] = price of level i+1; eff[i] = effect value at level i (eff[0] = base, length = maxLvl+1).
@@ -510,7 +520,7 @@ function makeRivals(siteId,unit){
  return ids.slice(0,Math.min(ids.length,ri(3,4))).map(id=>{
   const r=RIVAL[id];let val=0;
   if(unit){let cv=0;unit.items.forEach(it=>{if(ITEM[it.itemId].cat===r.preferCat)cv+=it.value;if(it.chest)it.chest.bonus.forEach(b=>{if(ITEM[b.itemId].cat===r.preferCat)cv+=b.value;});});
-   val=unit.trueValue*RIVAL_STRENGTH*rr(r.noise[0],r.noise[1])*(1+(r.preferBonus-1)*Math.min(1,cv/Math.max(1,unit.trueValue)*2.5));}
+   val=unit.trueValue*rivalFactor(r,1+(r.preferBonus-1)*Math.min(1,cv/Math.max(1,unit.trueValue)*2.5));}
   return{id:r.id,name:r.name,style:r.style,wallet:Math.round(site.vmax*r.budgetMult*rr(.5,1.1)),valuation:Math.round(val),out:false,bid:0};});
 }
 // ---- Auction AI ----
