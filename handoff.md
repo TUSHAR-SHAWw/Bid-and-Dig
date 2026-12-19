@@ -3,7 +3,7 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.3.1-M13`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.3.2-M13`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H26
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.3.1-M13 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
+| index.html | build 1.3.2-M13 (M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -135,3 +135,4 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-18 · - · SITES+ART · 1.2.4-M12 · site art redone: sites-screen card art is now `SCN{}` (10 hand-drawn SVG scenes, one per site, drawn by `art(s)`); in-game backdrop (`drawBackdrop`/`drawScenery`/`floorPattern`/`SIDE`/`TH`) rebuilt with shaded props (`lit()`, `glow()` helpers), 3-stop skies, per-site scenery (quarry walls+crane, river banks+stones, banded mesas, mine entrance+headframe, trench+dead trees+wire, amber forest+light rays, ruins ziggurat+arch+palms, ice peaks+aurora, crater rim+meteor streaks, crystal cavern+beams), new ground textures, better sign, vignette. New side prop `tree` (amber). Verified by rendering all 10 in Node; not playtested in a browser · next: playtest
 - 2026-12-19 · - · AUDIO · 1.3.0-M13 · sound pass (user: synthesized WebAudio, one music loop, push to main). `SECTION: AUDIO` rewritten: buses (sfx `_sb`, music `_mb`) -> master -> compressor; helpers `tone/noise/chime/thump/knock/duck`; 49 `SFX{}` entries (UI hover/click/back/swipe/whoosh/page/bell/modal/notify/deny, scan lidar/blip/found/xfound/xon/timeup, auction bid/rbid/outbid/rout/pass/call/gavel, money coin/cashup/spend/buy/upgrade/xp, reveal engine/dig/uncover/pop1/pop2/chest/fake/rare/epic/legend, results win/lose/level/setdone/rebirth); X-ray hum loop `xhum(on)`; music = 16-bar 104 BPM D-minor loop (pad, bass, arp, lead + echo, light drums), lookahead scheduler `musicSync/musicTick`, ducks under big fanfares, pauses when tab hidden or muted. New top-bar music button `#tMusic` (`S.settings.music`, default true); mute silences everything. New `SECTION: SOUND_HOOKS` before BOOT wraps `go/openModal/closeModal/toast/refreshTop` (screen whoosh, popup, toast, cash/XP sounds when no other sound just played) + hover tick. Direct hooks in SCR_SCAN, SCR_BID, SCR_REVEAL, SCR_SITES (swipe), SCR_UPGRADES. Verified in Node: script syntax OK, all 49 sfx and 2 music loops run on a mock AudioContext, every `sfx('name')` in the file exists. Not heard in a browser · next: playtest (balance of music vs sfx volume is by guess: `MUS_VOL` in AUDIO)
 - 2026-12-19 · - · L4 · 1.3.1-M13 · reveal dig fix (user: excavator above the ground; extra ground layer popped in at the start then vanished). SCR_REVEAL: the soil slabs `.rv-sl` are now canvas snapshots of the real backdrop (`snap()`), so no new layer appears at t=0; a darker pit (`.rv-pit`, same snapshot dimmed + strata tint) shows underneath as slabs are scooped; excavator and dirt chips use ground line `GT` = backdrop horizon (36%, river 41%) + 7% instead of a fixed 34% (do NOT name it `T`: that shadows the translate fn). Verified with headless Firefox screenshots on quarry + river, no JS errors · next: playtest
+- 2026-12-19 · - · L4 · 1.3.2-M13 · reveal dig: dust on the ground. SCR_REVEAL `dust(x,yo,n,size,spread,up)` puffs (`.rv-dust`, colour = lightened site strata) at the tracks each time the excavator moves, big cloud + second wave at each scoop, settling cloud at the end; 5 drifting `.rv-haze` blobs along the ground line behind the excavator. Verified with headless Firefox screenshots, no JS errors · next: playtest
