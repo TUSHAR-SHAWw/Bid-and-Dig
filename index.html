@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.3.0-M13 | last milestone: M13 (sound pass: full SFX set + music loop) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.3.1-M13 | last milestone: M13 (sound pass: full SFX set + music loop) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1772,7 +1772,7 @@ const CSS=`
 @keyframes rvRum{0%,100%{transform:translate(0,0)}8%{transform:translate(-1px,1px)}16%{transform:translate(1px,-1px)}24%{transform:translate(-2px,1px)}32%{transform:translate(2px,-1px)}40%{transform:translate(-2px,2px)}50%{transform:translate(3px,-2px)}60%{transform:translate(-3px,2px)}70%{transform:translate(3px,-3px)}80%{transform:translate(-4px,3px)}90%{transform:translate(4px,-3px)}}
 @keyframes rvGlIn{to{opacity:.4}}@keyframes rvGlOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}@keyframes rvCrk{to{clip-path:circle(80% at 50% 50%)}}
 @keyframes rvSh{0%{transform:none;opacity:1}30%{transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5 - 40px)) rotate(calc(var(--r)*.4));opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 280px)) rotate(var(--r));opacity:0}}
-.rv-sl{position:absolute;top:34%;bottom:0;width:33.4%;transform-origin:50% 100%}.rv-sl.gone{animation:rvGone .4s ease-in forwards}
+.rv-sl{position:absolute;top:34%;bottom:0;width:33.4%;transform-origin:50% 100%}.rv-sl canvas{display:block;width:100%;height:100%}.rv-pit{position:absolute;left:0;right:0;bottom:0;overflow:hidden}.rv-pit canvas{display:block;width:100%;height:100%;filter:brightness(.48) saturate(1.15)}.rv-pit i{position:absolute;inset:0;opacity:.55}.rv-sl.gone{animation:rvGone .4s ease-in forwards}
 @keyframes rvGone{to{transform:translateY(70px) scale(.92,.15);opacity:0}}
 .rv-ex{position:absolute;left:0;top:34%;width:0;height:0;transition:transform .3s ease-in-out}
 .ex-b{position:absolute;left:0;top:-100px;width:160px;height:100px}
@@ -1947,12 +1947,15 @@ SCREENS.reveal={
   nx.onclick=()=>go('scan',{siteId:unit.siteId});hq.onclick=()=>go('hq');
   // Digging beat: an excavator drives along the site's ground and scoops it away in three bites, dirt flies, the finds are uncovered.
   const dig=el('div','rv-dig'),stc=site.strata||['#8a7a66','#6e5f4f','#4e4338'],W=scene.clientWidth||800;
-  const bg='radial-gradient(rgba(0,0,0,.16) 2px,transparent 2.6px) 0 0/22px 22px,linear-gradient(180deg,'+stc[0]+' 0 30%,'+stc[1]+' 30% 65%,'+stc[2]+' 65%)';
-  let h='';for(let i=0;i<3;i++)h+='<div class="rv-sl" style="left:'+(i*33.3)+'%;background:'+bg+'"></div>';
-  h+='<div class="rv-ex"><div class="ex-b"><svg viewBox="0 0 160 100"><rect x="4" y="64" width="152" height="34" rx="17" fill="#2a2540" stroke="#14102a" stroke-width="4"/><circle cx="26" cy="81" r="9" fill="#6e6890"/><circle cx="80" cy="81" r="9" fill="#6e6890"/><circle cx="134" cy="81" r="9" fill="#6e6890"/><path d="M12 62V34Q12 26 20 26H80L98 44V62Z" fill="#ffc933" stroke="#14102a" stroke-width="4" stroke-linejoin="round"/><path d="M46 34H78L90 46H46Z" fill="#9fe3ff" stroke="#14102a" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="ex-bm"><div class="ex-pv"></div><div class="ex-sk"><div class="ex-pv"></div><svg class="ex-bk" viewBox="0 0 58 54"><path d="M6 10L50 4L56 38Q44 52 14 48Z" fill="#aab0c4" stroke="#14102a" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 48L18 54L26 49L32 54L38 48L46 52L50 44" fill="#e8ebf5" stroke="#14102a" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div></div>';
-  dig.innerHTML=h;scene.appendChild(dig);
+  // ground line of the backdrop (HZ=.36 of the room, river sits 28px lower); the excavator stands a little way into the ground
+  const gy=site.id==='river'?41:36,GT=gy+7;
+  // soil slabs are cut out of the real backdrop so nothing new pops in; a darker pit shows underneath as they are scooped away
+  const snap=(x0,x1)=>{const cv=document.createElement('canvas'),sx=Math.round(bgc.width*x0),sw=Math.max(1,Math.round(bgc.width*(x1-x0))),sy=Math.round(bgc.height*GT/100),sh=Math.max(1,bgc.height-sy);cv.width=sw;cv.height=sh;try{cv.getContext('2d').drawImage(bgc,sx,sy,sw,sh,0,0,sw,sh);}catch(e){}return cv;};
+  let h='<div class="rv-pit" style="top:'+GT+'%"><i style="background:linear-gradient(180deg,'+stc[1]+','+stc[2]+')"></i></div>';for(let i=0;i<3;i++)h+='<div class="rv-sl" style="left:'+(i*33.3)+'%;top:'+GT+'%"></div>';
+  h+='<div class="rv-ex" style="top:calc('+GT+'% + 6px)"><div class="ex-b"><svg viewBox="0 0 160 100"><rect x="4" y="64" width="152" height="34" rx="17" fill="#2a2540" stroke="#14102a" stroke-width="4"/><circle cx="26" cy="81" r="9" fill="#6e6890"/><circle cx="80" cy="81" r="9" fill="#6e6890"/><circle cx="134" cy="81" r="9" fill="#6e6890"/><path d="M12 62V34Q12 26 20 26H80L98 44V62Z" fill="#ffc933" stroke="#14102a" stroke-width="4" stroke-linejoin="round"/><path d="M46 34H78L90 46H46Z" fill="#9fe3ff" stroke="#14102a" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="ex-bm"><div class="ex-pv"></div><div class="ex-sk"><div class="ex-pv"></div><svg class="ex-bk" viewBox="0 0 58 54"><path d="M6 10L50 4L56 38Q44 52 14 48Z" fill="#aab0c4" stroke="#14102a" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 48L18 54L26 49L32 54L38 48L46 52L50 44" fill="#e8ebf5" stroke="#14102a" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div></div>';
+  dig.innerHTML=h;{const pit=$('.rv-pit',dig);pit.insertBefore(snap(0,1),pit.firstChild);dig.querySelectorAll('.rv-sl').forEach((d,i)=>d.appendChild(snap(i*.333,Math.min(1,i*.333+.334))));}scene.appendChild(dig);
   const ex=$('.rv-ex',dig),sl=dig.querySelectorAll('.rv-sl'),dd=$('#rvDd',scene);let hits=0;
-  function chips(n,sp,x,w){for(let k=0;k<n;k++){const ch=el('div','rv-chip');ch.style.left=(x+Math.random()*w)+'px';ch.style.top='calc(34% + '+(Math.random()*40-30)+'px)';ch.style.background=k%5===4?'#ffe27a':stc[k%3];ch.style.border='2px solid #14102a';ch.style.setProperty('--dx',((Math.random()-.3)*2*sp)+'px');ch.style.setProperty('--dy',-(50+Math.random()*sp*.7)+'px');dig.appendChild(ch);setTimeout(()=>ch.remove(),700);}}
+  function chips(n,sp,x,w){for(let k=0;k<n;k++){const ch=el('div','rv-chip');ch.style.left=(x+Math.random()*w)+'px';ch.style.top='calc('+GT+'% + '+(Math.random()*40-30)+'px)';ch.style.background=k%5===4?'#ffe27a':stc[k%3];ch.style.border='2px solid #14102a';ch.style.setProperty('--dx',((Math.random()-.3)*2*sp)+'px');ch.style.setProperty('--dy',-(50+Math.random()*sp*.7)+'px');dig.appendChild(ch);setTimeout(()=>ch.remove(),700);}}
   ex.style.transform='translateX(-170px)';sfx('engine');
   for(let k=0;k<3;k++){const t=200+k*700,cx=W*(k*.3333+.1667),ox=Math.max(-90,cx-300);
    later(()=>{ex.style.transform='translateX('+ox+'px)';dig.classList.remove('dg');void dig.offsetWidth;dig.classList.add('dg');dd.textContent='.'.repeat(k+1);},t);
