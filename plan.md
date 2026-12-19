@@ -165,7 +165,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 
 ## 10. Status (update every turn)
 - Current milestone: **M11 done (Scan + Reveal redesign). Waiting for user playtest.**
-- File: `index.html` — build 1.3.3-M13, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
+- File: `index.html` — build 1.4.0-M14, standalone (no network requests): 10 sites, 162 items (152 real + 10 fakes), 4 sets, Rebirth, perks, upgrades, collection, sound, touch
 - Last turn summary: M10 QA. All 10 sites played by clicking; save/reload, M8 save, damaged save, blocked storage all pass; no console errors. Fixed: Ancient Chest never appeared (now weight 0.1 on ruins, arctic, crater, cavern: PROPOSED, confirm), drag across a site card started a dig, price tags and "Time's up!" hidden behind the unit label, HQ/dig labels unstyled until first scan, streak dots under the button, mission typo and raw profit numbers. Not verified: sound by ear, a real phone.
 - Blockers / waiting on user: playtest feedback; confirm Ancient Chest rate. User decided: leave late-game cash pile-up as it is.
 
@@ -202,4 +202,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-19 · AUDIO · sound pass: full sfx set for every screen/event, music loop + music toggle, hover/screen/popup/cash sounds via SOUND_HOOKS · build 1.3.0-M13
 - 2026-12-19 · REVEAL · dig animation: soil cut from the real ground (no extra layer), excavator stands on the real ground line, dark pit under the scooped slabs · build 1.3.1-M13
 - 2026-12-19 · REVEAL · dust puffs and ground haze during the dig · build 1.3.2-M13
-- 2026-12-19 · UI · new palette: warm charcoal surfaces + hot pink accent (UI only; art, coins, rarity colours, background glow unchanged) · build 1.3.3-M13
+- 2026-12-19 · UI · new palette: warm charcoal surfaces + hot pink accent (UI only; art, coins, rarity colours, background glow unchanged) · build 1.4.0-M14
+- 2026-12-19 · UI · palette changed to deep ocean teal surfaces + aqua accent, dark theme kept (UI only; art, coins, rarity colours unchanged) · build 1.4.0-M14
+- 2026-12-19 · UI · palette = midnight indigo surfaces + amber accent (dark theme); all money buttons (Claim, Bid, OK, Buy) are green via `.btn.money` · build 1.4.0-M14
+- 2026-12-19 · HQ · HQ redesigned as a tool room that grows with rank: 5 room tiers (Tool Shed, Garage Workshop, Field Office, Dig Lab, Tycoon HQ) drawn on canvas; Best Finds shelf on the back wall · build 1.4.0-M14
