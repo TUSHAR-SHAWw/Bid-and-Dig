@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.5.2-M15 | last milestone: M15 (hands-on dig; no dig timer; wide rival over/undershoot with dead zone near true worth) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.5.3-M15 | last milestone: M15 (hands-on dig; no dig timer; wide rival over/undershoot; base X-ray is single-tap) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -367,7 +367,7 @@ const EQUIPMENT=[
  {id:'report',name:'Geologist Report',desc:'Level 1 shows a price range on lit finds, level 2 a precise value.',stat:'showEstimate',lvl:3,cost:[3000,300000],eff:[0,1,2]},
  {id:'radar',name:'Lidar Range',desc:'The opening lidar ping reaches the far corners of the unit.',stat:'radar',lvl:10,cost:[2000000],eff:[false,true]},
  {id:'authkit',name:'Authenticity Kit',desc:'Flags lit finds that look suspicious (possible fakes).',stat:'authKit',lvl:6,cost:[40000],eff:[false,true]},
- {id:'xray',name:'X-ray Battery',desc:'More X-ray scans per unit. Each reveals the exact identity of every find inside its circle.',stat:'xrays',lvl:5,cost:[8000,90000,1500000],eff:[1,2,3,4]},
+ {id:'xray',name:'X-ray Battery',desc:'Without it the X-ray is a single tap on one find. Each upgrade adds scans and turns it into a sweeping circle that reveals every find inside.',stat:'xrays',lvl:5,cost:[8000,90000,1500000],eff:[1,2,3,4]},
  {id:'network',name:'Buyer Network',desc:'Better buyers pay more when you resell.',stat:'resaleBonus',lvl:2,cost:[2000,15000,120000,3000000,40000000],eff:[0,.03,.06,.10,.15,.20]},
  {id:'boss',name:'Boss Presence',desc:'Rivals lose their nerve and drop out earlier.',stat:'rivalDrop',lvl:4,cost:[8000,80000,2000000,30000000],eff:[1,.97,.94,.91,.88]},
 ];
@@ -434,7 +434,8 @@ function eqLvl(id){return (S.upgrades&&S.upgrades[id])||0;}
 function eqVal(id){const e=EQUIP[id];return e.eff[Math.min(eqLvl(id),e.eff.length-1)];}
 function perkOn(id){const p=PRESTIGE.find(x=>x.id===id);return !!p&&S.level>=p.lvl;}
 // Scan abilities from equipment + perks.
-function scanParams(){return{seconds:eqVal('scantime'),beamRadius:eqVal('beam'),showEstimate:eqVal('report'),radar:!!eqVal('radar'),authKit:!!eqVal('authkit'),droneSeconds:perkOn('drone')?2:0,
+const XRAY_TAP_MAX_LVL=0; // X-ray Battery level at or below which the X-ray is a single-find tap (above it: sweeping circle)
+function scanParams(){return{xrayTap:eqLvl('xray')<=XRAY_TAP_MAX_LVL,seconds:eqVal('scantime'),beamRadius:eqVal('beam'),showEstimate:eqVal('report'),radar:!!eqVal('radar'),authKit:!!eqVal('authkit'),droneSeconds:perkOn('drone')?2:0,
  lidar:Math.min(1,.6+(eqVal('radar')?.25:0)+(perkOn('drone')?.15:0)),xrays:eqVal('xray')};}
 function resaleBonus(){return eqVal('network')+(perkOn('workshop')?.10:0)+REBIRTH_BONUS*(S.prestige||0);}
 function bidDiscount(){return perkOn('permits')?PRESTIGE.find(p=>p.id==='permits').val:0;}
@@ -1559,6 +1560,9 @@ function holo(c,id,x,y,sz){
  t.globalCompositeOperation='source-in';t.fillStyle='rgba(70,210,255,.9)';t.fillRect(0,0,128,128);
  c.drawImage(tc,x-sz/2,y-sz/2,sz,sz);
 }
+// Single-tap X-ray: nearest lidar-detected find under the pointer (or -1).
+function aimTarget(){const u=st.unit;let b=-1,bd=1e9;
+ u.items.forEach((it,i)=>{if(!(st.f[i]&7))return;const d=Math.hypot(st.sx-it.px*st.cw,st.sy-it.py*st.ch);if(d<RAD[it.size]+14&&d<bd){bd=d;b=i;}});return b;}
 // Draws the whole scene for the current state (used live and for the static Bid view).
 function compose(){
  const c=st.ctx,cw=st.cw,ch=st.ch,u=st.unit,P=st.params;
@@ -1576,6 +1580,12 @@ function compose(){
   const xr=R*1.15;c.save();c.beginPath();c.arc(st.sx,st.sy,xr,0,7);c.clip();c.fillStyle='rgba(60,190,255,.22)';c.fillRect(st.sx-xr,st.sy-xr,xr*2,xr*2);
   c.strokeStyle='rgba(20,140,200,.45)';c.lineWidth=1.5;for(let y=st.sy-xr+((st.t*60)%14);y<st.sy+xr;y+=14){c.beginPath();c.moveTo(st.sx-xr,y);c.lineTo(st.sx+xr,y);c.stroke();}c.restore();
   c.strokeStyle='#18a5e0';c.lineWidth=3.5;c.beginPath();c.arc(st.sx,st.sy,xr,0,7);c.stroke();}
+ if(!st.static&&st.xr.aim){
+  const ai=aimTarget(),pulse=.5+.5*Math.sin(st.t*8);c.save();
+  u.items.forEach((it,i)=>{if(!(st.f[i]&7)||(st.f[i]&4))return;c.strokeStyle='rgba(127,227,255,'+(.35+.25*pulse)+')';c.lineWidth=2;c.setLineDash([5,5]);c.beginPath();c.arc(it.px*cw,it.py*ch,SPR[it.size]*.62,0,7);c.stroke();});
+  c.setLineDash([]);
+  if(ai>=0){const it=u.items[ai];c.fillStyle='rgba(60,190,255,.25)';c.strokeStyle='#18a5e0';c.lineWidth=4;c.beginPath();c.arc(it.px*cw,it.py*ch,SPR[it.size]*.62+4,0,7);c.fill();c.stroke();}
+  c.strokeStyle='#7fe3ff';c.lineWidth=2.5;c.beginPath();c.arc(st.sx,st.sy,16,0,7);c.moveTo(st.sx-26,st.sy);c.lineTo(st.sx-8,st.sy);c.moveTo(st.sx+8,st.sy);c.lineTo(st.sx+26,st.sy);c.moveTo(st.sx,st.sy-26);c.lineTo(st.sx,st.sy-8);c.moveTo(st.sx,st.sy+8);c.lineTo(st.sx,st.sy+26);c.stroke();c.restore();}
  // lidar ping
  if(!st.static&&st.ring>0&&st.t<LID_T+.4){
   c.save();
@@ -1610,10 +1620,10 @@ function frame(now){
  if(st.ended){const c=st.ctx;c.font='800 30px Poppins,Nunito,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle=OL;c.fillStyle='#ffc933';c.strokeText("Time's up!",cw/2,ch*.075);c.fillText("Time's up!",cw/2,ch*.075);}
  // HUD
  st.timeEl.textContent=Math.ceil(st.left);
- const hint=st.t<LID_T?'Lidar is sweeping the area...':xr.on?'X-ray is on. Sweep it over the finds.':st.ended?'Time is up. Start bidding when ready.':window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Drag over the unit to scan each find and see its rarity.':'Sweep your scan probe over the unit. Hover a find to see its rarity.';
+ const hint=st.t<LID_T?'Lidar is sweeping the area...':xr.aim?'X-ray ready. Tap one find to see exactly what it is.':xr.on?'X-ray is on. Sweep it over the finds.':st.ended?'Time is up. Start bidding when ready.':window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Drag over the unit to scan each find and see its rarity.':'Sweep your scan probe over the unit. Hover a find to see its rarity.';
  if(st.hint!==hint){st.hint=hint;st.hintEl.textContent=hint;}
- st.xBtn.className='btn xr'+(xr.on?' on':'');st.xBtn.textContent=xr.on?'X-ray active...':'X-ray scan \u00D7'+st.xLeft;
- st.xBtn.disabled=!xr.on&&(st.xLeft<=0||st.ended||st.t<LID_T);
+ st.xBtn.className='btn xr'+(xr.on||xr.aim?' on':'');st.xBtn.textContent=xr.on?'X-ray active...':xr.aim?'Tap a find (cancel)':'X-ray scan \u00D7'+st.xLeft;
+ st.xBtn.disabled=!xr.on&&!xr.aim&&(st.xLeft<=0||st.ended||st.t<LID_T);
  if(now-st.statT>350){st.statT=now;const dots='.'.repeat(1+Math.floor(st.t*2.5)%3);
   st.rivEls.forEach((e,i)=>{const done=st.t>=st.rivDone[i]||st.ended;e.className=done?'ok':'';e.textContent=done?'Ready':'Inspecting'+dots;});
   st.meEl.className=st.ended?'ok':'';st.meEl.textContent=st.ended?'Ready':'Inspecting'+dots;}
@@ -1626,7 +1636,7 @@ function renderStatic(cv,unit,found,P){
 // Reveal helpers: draw the empty room, and the shutter on its own canvas.
 function drawRoom(cv,unit){const saved=st;st={unit,cv};try{size();cv.__room=1;const c=st.ctx;c.setTransform(st.dpr,0,0,st.dpr,0,0);c.drawImage(st.bg,0,0,st.cw,st.ch);}finally{st=saved;}}
 window.ScanView={renderStatic,drawRoom,layout:function(unit){const saved=st;st={unit,cw:744,ch:573};try{layout();}finally{st=saved;}}};
-function endScan(){st.startBtn.classList.add('pulse');sfx('timeup');}
+function endScan(){st.xr.aim=false;st.startBtn.classList.add('pulse');sfx('timeup');}
 function size(){
  const cv=st.cv,cw=cv.clientWidth,ch=cv.clientHeight,k=Math.min(window.innerWidth/1200,window.innerHeight/675);
  st.cw=cw;st.ch=ch;st.dpr=Math.min(2.5,Math.max(1,k*(window.devicePixelRatio||1)));
@@ -1656,10 +1666,15 @@ SCREENS.scan={
   unit.rivals.forEach(r=>{const row=el('div','sc-rv');row.innerHTML=avatarSVG(RIVAL[r.id].avatar)+'<span class="n">'+r.name+'<small>Inspecting...</small></span>';rv.appendChild(row);st.rivEls.push($('small',row));st.rivDone.push(LID_T+P.seconds*(.55+Math.random()*.55));});
   const me=el('div','sc-rv me');me.innerHTML=avatarSVG()+'<span class="n">You<small>Inspecting...</small></span>';rv.appendChild(me);st.meEl=$('small',me);
   unit.items.forEach(()=>{st.f.push(0);st.prog.push(0);});
-  xb.onclick=()=>{if(st.ended||st.t<LID_T||st.xr.on||st.xLeft<=0)return;st.xLeft--;st.xr={on:true,t:0};sfx('xon');};
+  xb.onclick=()=>{if(st.ended||st.t<LID_T||st.xr.on)return;
+   if(P.xrayTap){if(st.xr.aim){st.xr.aim=false;sfx('click');return;}if(st.xLeft<=0)return;st.xr.aim=true;sfx('xon');return;}
+   if(st.xLeft<=0)return;st.xLeft--;st.xr={on:true,t:0};sfx('xon');};
   size();layout();st.sx=st.cw/2;st.sy=st.ch*.62;
   const mv=e=>{const r=st.cv.getBoundingClientRect();st.sx=(e.clientX-r.left)*st.cw/r.width;st.sy=(e.clientY-r.top)*st.ch/r.height;};
   st.cv.addEventListener('pointermove',mv);st.cv.addEventListener('pointerdown',mv);
+  st.cv.addEventListener('pointerdown',()=>{if(!st||!st.xr.aim||st.ended)return;const i=aimTarget();
+   if(i<0){sfx('fake');return;}
+   st.f[i]|=7;st.xr.aim=false;st.xLeft--;sfx('xfound');st.foundEl.textContent=st.f.filter(v=>v&6).length;});
   onResize=()=>{if(st&&curScreen==='scan'){size();}};window.addEventListener('resize',onResize);
   if(window.BD)BD.scan=()=>st;
   st.raf=requestAnimationFrame(frame);
@@ -2457,7 +2472,7 @@ function showHelp(){
  const w=el('div');
  w.innerHTML='<div class="title" style="font-size:34px;margin:0">How to play</div>'
  +'<div class="steps">'
- +'<div class="step"><span class="n">1</span><h3>Scan</h3>A lidar ping shows where the finds are. Move your mouse or drag your finger over them to see their rarity. Use the X-ray for exact identities.</div>'
+ +'<div class="step"><span class="n">1</span><h3>Scan</h3>A lidar ping shows where the finds are. Move your mouse or drag your finger over them to see their rarity. Use the X-ray for exact identities: at first you tap one find, and upgrades turn it into a sweep.</div>'
  +'<div class="step"><span class="n">2</span><h3>Bid</h3>Rivals bid against you. Keep the price below what you think the dig is worth, or pass when you are not leading.</div>'
  +'<div class="step"><span class="n">3</span><h3>Dig and sell</h3>Win the bid and the site is dug up. Profit is resale value minus the price you paid.</div></div>'
  +'<div class="center" style="font-size:14px;margin:-4px 0 14px;color:#d9d2f0">Level up to open new sites and perks, and spend cash on upgrades. At Lv. '+REBIRTH_LVL+' you can <b style="color:var(--yellow)">Rebirth</b>: start over with a permanent +'+Math.round(REBIRTH_BONUS*100)+'% resale bonus.</div>';
