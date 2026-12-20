@@ -1,0 +1,7 @@
+{
+  "appId": "com.example.bidanddig",
+  "appName": "Bid and Dig",
+  "webDir": "../dist/playstore/www",
+  "android": { "allowMixedContent": false },
+  "backgroundColor": "#0e0b1a"
+}

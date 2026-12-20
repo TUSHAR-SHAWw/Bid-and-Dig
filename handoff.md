@@ -3,7 +3,7 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.5.3-M15`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.6.0-M16`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H29
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -15,7 +15,7 @@
 ## 2. Current state
 | Item | State |
 |------|-------|
-| index.html | build 1.5.3-M15 (hands-on dig + M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
+| index.html | build 1.6.0-M16 (hands-on dig + M0–M10 + Scan/Reveal redesign + slow bidding + auctioneer + full sound pass + music loop) |
 | Milestones done | M0–M10 (all) |
 | Known bugs | none |
 | Blocked on | user playtest of the new Scan/Reveal |
@@ -122,6 +122,7 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-19 · - · L4 · 1.5.1-M15 · SCR_DIG: removed the dig countdown timer (user request): no time bar, no time-up rush, no tick sfx; the dig ends when every find is done or 'Rush the rest' is pressed. Playtested headless · next: with no clock, Shovel vs Brush is a pure risk choice; consider a swing/energy budget if digging feels too easy
 - 2026-12-19 · - · L4 · 1.5.2-M15 · Rival valuations (makeRivals/rivalFactor): replaced RIVAL_STRENGTH*noise with wide under/overshoot bands and a dead zone: f=valuation/trueValue is drawn from [noise[0]*0.55, 0.8] (undershoot, 75%) or [1.2, noise[1]*1.6] (overshoot, 25%), never between 0.8 and 1.2; preferred-category bonus is applied then pushed back out of the zone. Tunables: RIVAL_DEAD, RIVAL_SPREAD, RIVAL_OVER_CHANCE. Playtested headless (distribution check) · next: playtest win rates, lower RIVAL_OVER_CHANCE if it feels too hard
 - 2026-12-20 · - · L4 · 1.5.3-M15 · X-ray: at X-ray Battery level <= XRAY_TAP_MAX_LVL (0, i.e. the free base X-ray) the X-ray is a single-find tap: button arms aim mode (scanParams().xrayTap), find rings pulse, tap a lidar-detected find to reveal it (uses 1 scan, f|=7); button again cancels, tapping empty ground does nothing. Battery levels 1-3 keep the old 3.2s sweeping circle with more scans. Playtested headless · next: tune if the tap hit area (RAD+14px) feels small on phones
+- 2026-12-20 1.6.0-M16: platform layer. `platform/core.js` facade + detachable modules (web, crazygames, android, analytics-console); `build/build.mjs` targets web/crazygames/playstore; `mobile/` Capacitor wrapper (AdMob, back button, Preferences). Game now uses Platform for saves, pause/mute during ads, midgame ad on Reveal exit, rewarded +1 X-ray, gameplay/happytime hooks. See docs/PLATFORMS.md. Untested with the real SDKs / real AAB.
 
 ## 8. Known issues / notes for next account
 - Already in M0 (L1): `SCREENS`, `go`, `stubScreen(name,title,milestone)` (BOOT registers stubs only for screens not yet defined), `addCash`, `addXp`, `xpToNext`, `rankName`, `RANKS`, `openModal/closeModal`, `avatarSVG(o)`, `LOGO_SVG`, `showHelp`, `window.BD` debug handle. Dev: `BD.addCash(n)`, `BD.addXp(n)`, `BD.resetSave()`.

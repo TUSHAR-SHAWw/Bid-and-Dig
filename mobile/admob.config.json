@@ -1,0 +1,6 @@
+{
+  "_readme": "Google's public TEST ids. Replace with your real AdMob ids before a release build (build.mjs --release refuses test ids). appId goes into AndroidManifest; the two unit ids are injected into platform.js.",
+  "appId": "ca-app-pub-3940256099942544~3347511713",
+  "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+  "rewardedId": "ca-app-pub-3940256099942544/5224354917"
+}

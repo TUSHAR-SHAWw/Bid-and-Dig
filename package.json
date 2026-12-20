@@ -1,0 +1,16 @@
+{
+  "name": "bid-and-dig",
+  "private": true,
+  "version": "1.6.0",
+  "description": "Bid and Dig - one game, many platforms. Web builds need no dependencies.",
+  "scripts": {
+    "list": "node build/build.mjs --list",
+    "build:web": "node build/build.mjs --target web",
+    "build:crazygames": "node build/build.mjs --target crazygames",
+    "build:playstore": "node build/build.mjs --target playstore",
+    "build:all": "node build/build.mjs --target web && node build/build.mjs --target crazygames && node build/build.mjs --target playstore",
+    "android:setup": "cd mobile && npm run setup",
+    "android:sync": "node build/build.mjs --target playstore && cd mobile && npm run sync",
+    "android:release-check": "node build/build.mjs --target playstore --release"
+  }
+}

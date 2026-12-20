@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.5.3-M15 | last milestone: M15 (hands-on dig; no dig timer; wide rival over/undershoot; base X-ray is single-tap) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.6.0-M16 | last milestone: M16 (platform layer: detachable CrazyGames / Android SDK modules, build targets) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bid and Dig</title>
+<!-- platform:begin -->
+<script src="platform/core.js"></script>
+<script src="platform/modules/web/index.js"></script>
+<!-- platform:end -->
 <style>
 /* ===== SECTION: CSS ===== */
 :root{--bg0:#0e0b1a;--panel:#1a1530;--panel2:#2a2248;--line:rgba(255,255,255,.09);--text:#fff3ec;--mute:#a89cc4;
@@ -398,6 +402,7 @@ const MISSION_TPL=[
 const DAILY_GIFT={days:[100,150,200,300,400,600,1000],scale:moneyScale};
 /* ===== SECTION: STATE_SAVE ===== */
 const SAVE_KEY='bidanddig_save_v1';
+const PF=window.Platform; // platform facade (see platform/core.js): storage, ads, lifecycle
 function defaultState(){return{v:1,cash:1000,xp:0,level:1,prestige:0,
  stats:{unitsBought:0,totalProfit:0,bestDeal:0,weeklyProfit:0},collection:{},upgrades:{},
  missions:{day:'',list:[]},daily:{lastClaim:'',streak:0},bestFinds:[],settings:{mute:false,music:true,seenHelp:false},badges:{},siteId:null};}
@@ -412,11 +417,11 @@ function deepMerge(base,src){
  for(const k of Object.keys(src)){ if(!(k in base))base[k]=src[k]; }
  return base;
 }
-function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)S=deepMerge(defaultState(),o);}}catch(e){}}
+function load(){try{const raw=PF.storage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)S=deepMerge(defaultState(),o);}}catch(e){}}
 let _saveT=0;
 function save(){clearTimeout(_saveT);_saveT=setTimeout(saveNow,200);}
-function saveNow(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-function resetSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}S=defaultState();refreshTop();go('hq');}
+function saveNow(){try{PF.storage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function resetSave(){try{PF.storage.removeItem(SAVE_KEY);}catch(e){}S=defaultState();refreshTop();go('hq');}
 function addCash(n){S.cash=Math.round(S.cash+n);refreshTop();save();document.dispatchEvent(new CustomEvent('bd:cashchange',{detail:{cash:S.cash,delta:n}}));}
 let topHold=false; // true while the Reveal screen hides the outcome
 function addXp(n){
@@ -812,7 +817,7 @@ function ac(){
 }
 // Phones keep audio suspended until the first touch or key press.
 function audioWake(){
- if(S.settings.mute){musicSync();return;}
+ if(S.settings.mute||PF.audioMuted){musicSync();return;}
  const a=ac();if(a&&a.state!=='running'&&a.resume)a.resume().catch(()=>{});
  musicSync();
 }
@@ -916,7 +921,7 @@ const SFX={
 };
 const _sl={};
 function sfx(name){
- if(S.settings.mute)return;
+ if(S.settings.mute||PF.audioMuted)return;
  const n=performance.now();if(_sl[name]&&n-_sl[name]<(name==='hover'?70:25))return;_sl[name]=n;
  if(name!=='hover'&&name!=='xp')_lastSfx=n;
  try{if(SFX[name])SFX[name]();}catch(e){}
@@ -934,7 +939,7 @@ const M_MEL=['D5 . F5 . A5 . G5 F5','E5 _ D5 _ _ _ . .','D5 . F5 . Bb5 . A5 G5',
 const MEL=new Array(128).fill(null);
 (function(){let last=-1;M_MEL.forEach((bar,b)=>bar.split(' ').forEach((tk,i)=>{const s=b*8+i;if(tk==='.'){last=-1;}else if(tk==='_'){if(last>=0)MEL[last].len++;}else{MEL[s]={m:mn(tk),len:1};last=s;}}));})();
 let _mt=null,_mNext=0,_mStep=0,_mOn=false;
-function musicWanted(){return !S.settings.mute&&S.settings.music!==false&&!document.hidden;}
+function musicWanted(){return !S.settings.mute&&!PF.audioMuted&&S.settings.music!==false&&!document.hidden;}
 function musicStep(s,t){
  const a=_ac,dl=Math.max(0,t-a.currentTime),bar=Math.floor(s/8),st=s%8,ch=M_CH[Math.floor(s/16)],E=EIGHTH;
  if(s%16===0){ // pad: held chord
@@ -975,10 +980,11 @@ function abbrMoney(n){const f=(v,u)=>'$'+(Math.floor(v*10)/10)+u;return n>=1e6?f
 const stage=$('#stage'),topEl=$('#top'),view=$('#view'),layer=$('#layer');
 function toast(msg){const t=el('div','toast');t.textContent=msg;layer.appendChild(t);setTimeout(()=>t.remove(),2200);}
 // lock=true: a result popup that Escape and the help popup cannot remove (help opens on top of it).
-function openModal(node,lock){const id=lock?'lockBg':'modalBg';const old=$('#'+id);if(old)old.remove();const bg=el('div','modal-bg');bg.id=id;const m=el('div','modal');m.appendChild(node);bg.appendChild(m);layer.appendChild(bg);return m;}
-function closeModal(lock){const b=$(lock?'#lockBg':'#modalBg');if(b)b.remove();}
+function openModal(node,lock){const id=lock?'lockBg':'modalBg';const old=$('#'+id);if(old)old.remove();const bg=el('div','modal-bg');bg.id=id;const m=el('div','modal');m.appendChild(node);bg.appendChild(m);layer.appendChild(bg);syncGameplay();return m;}
+function closeModal(lock){const b=$(lock?'#lockBg':'#modalBg');if(b){b.remove();syncGameplay();}}
 // Auction/scan clocks stop while a popup is open or the phone is held upright.
-function paused(){return document.body.classList.contains('portrait')||!!$('.modal-bg');}
+function paused(){return document.body.classList.contains('portrait')||!!$('.modal-bg')||PF.adActive;}
+function syncGameplay(){PF.gameplay.suspended(paused());}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 document.addEventListener('focusout',()=>setTimeout(fit,100));
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault();});
@@ -1025,6 +1031,7 @@ function go(name,params){
  view.classList.remove('vin');void view.offsetWidth;view.classList.add('vin');
  try{sc.show(params||{});}catch(e){console.error(e);}
  refreshTop();
+ PF.gameplay.set(name==='scan'||name==='bid'||name==='dig');syncGameplay();
 }
 function stubScreen(name,title,milestone){
  SCREENS[name]={show(){
@@ -1658,7 +1665,17 @@ SCREENS.scan={
   const sp=el('div');sp.style.flex='1';side.appendChild(sp);
   const xb=el('button','btn xr','X-ray scan'),bt=el('div','sc-bt'),go1=el('button','btn big','Start bidding \u25B6'),lv=el('button','btn dark','Leave');
   go1.onclick=()=>{const found=st.f.slice(),pp=st.params;cleanup();if(typeof missionEvent==='function')missionEvent('scan',1);go('bid',{unit,siteId,found,scanP:pp});};lv.onclick=()=>go('sites');
-  bt.append(go1,lv);side.append(xb,bt);
+  bt.append(go1,lv);
+  // Optional rewarded ad: +1 X-ray scan, once per unit. Only shown when the platform has a rewarded-ad provider.
+  const xw=el('div');xw.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px';xw.appendChild(xb);
+  if(PF.ads.rewardedAvailable('xray')){
+   const rb=el('button','btn dark','\u25B6 +1 scan');rb.title='Watch a short ad for one extra X-ray scan';rb.style.cssText='font-size:15px;padding:8px 12px';
+   rb.onclick=()=>{if(rb.disabled||paused())return;rb.disabled=true;
+    PF.ads.showRewarded('xray').then(r=>{
+     if(r==='rewarded'&&st&&!st.ended){st.xLeft++;rb.remove();toast('Bonus X-ray scan!');PF.track('rewarded_xray',{site:unit.siteId});}
+     else{rb.disabled=false;if(r==='unavailable'||r==='error')toast('No ad available right now');}});};
+   xw.appendChild(rb);}
+  side.append(xw,bt);
   c.append(scene,side);view.appendChild(c);
   const rv=$('#scR',side);
   st={unit,params:P,t:0,left:P.seconds,ended:false,cv:$('canvas',scene),f:[],prog:[],lt:[],xr:{on:false,t:0},xLeft:P.xrays,hint:'',
@@ -2326,6 +2343,8 @@ SCREENS.reveal={
    if(win){const cols=['#ffc933','#3ddc97','#7a5cff','#ff5266','#4aa3ff'];
     for(let i=0;i<46;i++){const f=el('div','rv-cf');f.style.left=Math.random()*100+'%';f.style.background=cols[i%5];f.style.animationDuration=(1.4+Math.random()*1.6)+'s';f.style.animationDelay=Math.random()*.5+'s';scene.appendChild(f);setTimeout(()=>f.remove(),3800);}}
    sfx(win?'win':'lose');
+   if(win||res.leveledUp)PF.happytime();
+   PF.track('unit_result',{profit:res.profit,site:unit.siteId,level:S.level,levelUp:!!res.leveledUp});
    topHold=false;refreshTop();
    if(res.leveledUp)setTimeout(()=>sfx('level'),500);
     else if((res.setsDone||[]).length)setTimeout(()=>sfx('setdone'),700);
@@ -2345,7 +2364,9 @@ SCREENS.reveal={
   sk.onclick=()=>{if(!rs||rs.done)return;rs.skip=true;rs.speed=0;rs.timers.forEach(clearTimeout);rs.timers=[];
    Cap.style.display='none';dig.remove();scene.querySelectorAll('.rv-spot,.rv-spec,.rv-flash').forEach(n=>n.remove());
    while(idx<seq.length)addEntry(seq[idx++]);finish();};
-  nx.onclick=()=>go('scan',{siteId:unit.siteId});hq.onclick=()=>go('hq');
+  const leave=(dest,placement)=>{if(nx.disabled)return;nx.disabled=hq.disabled=true;saveNow();
+   PF.ads.showMidgame(placement).catch(()=>false).then(()=>dest());};
+  nx.onclick=()=>leave(()=>go('scan',{siteId:unit.siteId}),'nextUnit');hq.onclick=()=>leave(()=>go('hq'),'toHq');
   // Digging beat: an excavator drives along the site's ground and scoops it away in three bites, dirt flies, the finds are uncovered.
   const dig=el('div','rv-dig'),stc=site.strata||['#8a7a66','#6e5f4f','#4e4338'],W=scene.clientWidth||800;
   if(params.dug){Cap.style.opacity=0;later(step,450);}else{
@@ -2550,14 +2571,33 @@ document.addEventListener('pointerover',function(e){
 })();
 /* ===== SECTION: BOOT ===== */
 (function boot(){
+ PF.loading.start();
+ PF.init({storageKeys:[SAVE_KEY]}).catch(()=>{}).then(start);
+ function start(){
  load();buildTop();fit();
  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
  window.addEventListener('pagehide',saveNow);
+ PF.on('pause',saveNow);
+ PF.on('audio',()=>{musicSync();if(PF.audioMuted)xhum(false);});
+ PF.on('adend',()=>{audioWake();});
+ setInterval(syncGameplay,500);
+ // Hardware/system back (Android). Return true when the game handled it; false lets the platform exit the app.
+ PF.back.set(()=>{
+  if($('#lockBg'))return true;
+  if($('#modalBg')){closeModal();return true;}
+  const c=curScreen;
+  if(c==='scan'){go('sites');return true;}
+  if(c==='sites'||c==='collection'||c==='upgrades'||c==='reveal'){go('hq');return true;}
+  if(c==='bid'||c==='dig'){toast('Finish this lot first');return true;}
+  return false;
+ });
  const stubs={sites:['Find Dig Sites','M2'],scan:['Scan','M3'],bid:['Bidding','M4'],reveal:['Reveal','M5'],collection:['Collection','M7'],upgrades:['Upgrades','M7']};
  for(const k in stubs){if(!SCREENS[k])stubScreen(k,stubs[k][0],stubs[k][1]);}
  window.BD={S:()=>S,go,save,addCash,addXp,resetSave,SCREENS};
  refreshTop();go('hq');
  if(!S.settings.seenHelp)setTimeout(showHelp,400);
+ PF.loading.stop();
+ }
 })();
 </script>
 </body>

@@ -1,0 +1,1 @@
+{ "id": "web", "name": "Plain web / itch / self-hosted", "description": "Baseline browser behaviour: auto-pause and save when the tab is hidden. No ads, localStorage saves.", "files": ["index.js"], "headTags": [], "npm": {}, "needs": [] }

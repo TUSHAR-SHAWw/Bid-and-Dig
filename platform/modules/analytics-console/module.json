@@ -1,0 +1,1 @@
+{ "id": "analytics-console", "name": "Console analytics (debug)", "description": "Logs Platform.track() events to the console. Example of an optional add-on module; attach it to a target only while testing.", "files": ["index.js"], "headTags": [], "npm": {}, "needs": [] }

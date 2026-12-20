@@ -1,0 +1,21 @@
+{
+  "name": "bid-and-dig-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Capacitor wrapper for the Play Store build. Delete this whole folder to detach Android; web targets are unaffected.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup": "node scripts/setup-android.mjs",
+    "sync": "cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/preferences": "9.0.2",
+    "@capacitor/status-bar": "9.0.2",
+    "@capacitor-community/admob": "9.1.1"
+  },
+  "devDependencies": { "@capacitor/cli": "9.2.0" }
+}

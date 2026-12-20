@@ -1,0 +1,5 @@
+{ "id": "crazygames", "name": "CrazyGames HTML5 SDK v3",
+  "description": "Ads (midgame + rewarded), cloud saves, loading/gameplay/happytime events. Does nothing outside the CrazyGames site/QA tool.",
+  "files": ["index.js"],
+  "headTags": ["<script src=\"https://sdk.crazygames.com/crazygames-sdk-v3.js\"></script>"],
+  "npm": {}, "needs": [] }

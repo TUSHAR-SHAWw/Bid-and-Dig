@@ -1,0 +1,6 @@
+{
+  "web":        { "modules": ["web"],                        "output": "dir+zip", "note": "Plain web build (itch.io, own site, testing)." },
+  "crazygames": { "modules": ["web", "crazygames"],          "output": "dir+zip", "note": "Upload dist/crazygames.zip to the CrazyGames developer portal." },
+  "playstore":  { "modules": ["web", "android"],             "output": "dir",     "note": "Capacitor webDir. Run `npm run android:sync` next, then build the AAB in Android Studio.",
+                  "config": { "android": { "testMode": true } } }
+}

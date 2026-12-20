@@ -1,0 +1,5 @@
+{ "id": "android", "name": "Android / Play Store (Capacitor + AdMob)",
+  "description": "Native wrapper features: AdMob interstitial + rewarded (with Google consent form), hardware back button, native saves, immersive mode. Only active inside the Capacitor app.",
+  "files": ["index.js"], "headTags": [],
+  "npm": { "@capacitor/app": "9.0.2", "@capacitor/preferences": "9.0.2", "@capacitor/status-bar": "9.0.2", "@capacitor-community/admob": "9.1.1" },
+  "needs": ["mobile/ folder (Capacitor project)"] }
