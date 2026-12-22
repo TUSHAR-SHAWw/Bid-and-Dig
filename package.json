@@ -1,7 +1,7 @@
 {
   "name": "bid-and-dig",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.7.2",
   "description": "Bid and Dig - one game, many platforms. Web builds need no dependencies.",
   "scripts": {
     "list": "node build/build.mjs --list",

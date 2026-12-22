@@ -206,3 +206,7 @@ Acceptance for every milestone: game opens with no console errors; save/load wor
 - 2026-12-19 · UI · palette changed to deep ocean teal surfaces + aqua accent, dark theme kept (UI only; art, coins, rarity colours unchanged) · build 1.4.0-M14
 - 2026-12-19 · UI · palette = midnight indigo surfaces + amber accent (dark theme); all money buttons (Claim, Bid, OK, Buy) are green via `.btn.money` · build 1.4.0-M14
 - 2026-12-19 · HQ · HQ redesigned as a tool room that grows with rank: 5 room tiers (Tool Shed, Garage Workshop, Field Office, Dig Lab, Tycoon HQ) drawn on canvas; Best Finds shelf on the back wall · build 1.4.0-M14
+
+- 2026-12-21 · 1.7.0-M17 · guided first-dig tutorial; new players land straight in it (details in handoff.md §7).
+- 2026-12-22 · 1.7.1-M17 · How to play popup (from HQ/sites/collection/upgrades) has 'Replay tutorial'; replay is practice only (no cash/XP/stats/collection/mission changes).
+- 2026-12-22 · 1.7.2-M17 · tutorial now starts on Find Dig Sites (highlights Backyard Quarry Go, other sites disabled, HQ button hidden), then scan/bid/dig/sell.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.6.0-M16 | last milestone: M16 (platform layer: detachable CrazyGames / Android SDK modules, build targets) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.7.2-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -405,7 +405,7 @@ const SAVE_KEY='bidanddig_save_v1';
 const PF=window.Platform; // platform facade (see platform/core.js): storage, ads, lifecycle
 function defaultState(){return{v:1,cash:1000,xp:0,level:1,prestige:0,
  stats:{unitsBought:0,totalProfit:0,bestDeal:0,weeklyProfit:0},collection:{},upgrades:{},
- missions:{day:'',list:[]},daily:{lastClaim:'',streak:0},bestFinds:[],settings:{mute:false,music:true,seenHelp:false},badges:{},siteId:null};}
+ missions:{day:'',list:[]},daily:{lastClaim:'',streak:0},bestFinds:[],settings:{mute:false,music:true,seenHelp:false},badges:{},tutorialDone:false,siteId:null};}
 let S=defaultState();
 function deepMerge(base,src){
  if(!src||typeof src!=='object')return base;
@@ -1608,7 +1608,7 @@ function frame(now){
  const dt=paused()?0:Math.min(.05,(now-st.last)/1000);st.last=now;st.t+=dt;
  const P=st.params,u=st.unit,cw=st.cw,ch=st.ch,xr=st.xr,R=P.beamRadius;
  if(xr.on){xr.t+=dt;if(xr.t>=XR_T){xr.on=false;}}
- if(!st.ended&&st.t>=LID_T&&!xr.on){const s0=Math.ceil(st.left);st.left-=dt;if(st.left<=0){st.left=0;st.ended=true;endScan();}else if(s0<=3&&Math.ceil(st.left)<s0)sfx('tick');}
+ if(!st.ended&&st.t>=LID_T&&!xr.on&&!TUT.on){const s0=Math.ceil(st.left);st.left-=dt;if(st.left<=0){st.left=0;st.ended=true;endScan();}else if(s0<=3&&Math.ceil(st.left)<s0)sfx('tick');}
  // lidar ping: expands from the bottom centre of the room up to P.lidar of the way to the far corner
  st.ox=cw*.5;st.oy=ch*.93;st.maxR=P.lidar*Math.hypot(cw*.46,ch*.5);
  st.ring=Math.min(1,Math.max(0,st.t-.15)/1.5)*st.maxR;
@@ -1626,7 +1626,7 @@ function frame(now){
  compose();
  if(st.ended){const c=st.ctx;c.font='800 30px Poppins,Nunito,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle=OL;c.fillStyle='#ffc933';c.strokeText("Time's up!",cw/2,ch*.075);c.fillText("Time's up!",cw/2,ch*.075);}
  // HUD
- st.timeEl.textContent=Math.ceil(st.left);
+ st.timeEl.textContent=TUT.on?'\u2013':Math.ceil(st.left);
  const hint=st.t<LID_T?'Lidar is sweeping the area...':xr.aim?'X-ray ready. Tap one find to see exactly what it is.':xr.on?'X-ray is on. Sweep it over the finds.':st.ended?'Time is up. Start bidding when ready.':window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Drag over the unit to scan each find and see its rarity.':'Sweep your scan probe over the unit. Hover a find to see its rarity.';
  if(st.hint!==hint){st.hint=hint;st.hintEl.textContent=hint;}
  st.xBtn.className='btn xr'+(xr.on||xr.aim?' on':'');st.xBtn.textContent=xr.on?'X-ray active...':xr.aim?'Tap a find (cancel)':'X-ray scan \u00D7'+st.xLeft;
@@ -1653,7 +1653,7 @@ SCREENS.scan={
  show(params){
   params=params||{};const siteId=params.siteId||S.siteId;
   if(!siteId||!SITE[siteId]){go('sites');return;}
-  S.siteId=siteId;const unit=params.unit||genUnit(siteId),site=SITE[siteId],P=scanParams();
+  S.siteId=siteId;const unit=params.unit||(TUT.on&&TUT.makeUnit?TUT.makeUnit():genUnit(siteId)),site=SITE[siteId],P=scanParams();
   window.curUnit=unit;
   if(!$('#cssScan')){const s=el('style');s.id='cssScan';s.textContent=CSS;document.head.appendChild(s);}
   const c=el('div','cols'),scene=el('div','scene');
@@ -1664,7 +1664,7 @@ SCREENS.scan={
    +'<div class="card" style="padding:8px 10px"><div class="sc-rl" id="scR"></div></div>';
   const sp=el('div');sp.style.flex='1';side.appendChild(sp);
   const xb=el('button','btn xr','X-ray scan'),bt=el('div','sc-bt'),go1=el('button','btn big','Start bidding \u25B6'),lv=el('button','btn dark','Leave');
-  go1.onclick=()=>{const found=st.f.slice(),pp=st.params;cleanup();if(typeof missionEvent==='function')missionEvent('scan',1);go('bid',{unit,siteId,found,scanP:pp});};lv.onclick=()=>go('sites');
+  go1.onclick=()=>{const found=st.f.slice(),pp=st.params;cleanup();if(typeof missionEvent==='function'&&!TUT.practice)missionEvent('scan',1);go('bid',{unit,siteId,found,scanP:pp});};lv.onclick=()=>go('sites');
   bt.append(go1,lv);
   // Optional rewarded ad: +1 X-ray scan, once per unit. Only shown when the platform has a rewarded-ad provider.
   const xw=el('div');xw.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px';xw.appendChild(xb);
@@ -1694,6 +1694,7 @@ SCREENS.scan={
    st.f[i]|=7;st.xr.aim=false;st.xLeft--;sfx('xfound');st.foundEl.textContent=st.f.filter(v=>v&6).length;});
   onResize=()=>{if(st&&curScreen==='scan'){size();}};window.addEventListener('resize',onResize);
   if(window.BD)BD.scan=()=>st;
+  TUT.scan=()=>st;
   st.raf=requestAnimationFrame(frame);
  },
  hide(){cleanup();}
@@ -1783,7 +1784,7 @@ SCREENS.bid={
     row.className='bd-r'+(r.out?' out':'')+(lead===r.id?' lead':'');
     s.textContent=r.out?'Out':lead===r.id?fmt(state.price):'In the race';});
    me.className='bd-r me'+(lead==='player'?' lead':'');$('.s',me).textContent=lead==='player'?fmt(state.price):'Your move';
-   bidBtn.innerHTML='Bid '+fmt(ask);bidBtn.disabled=bs.over||lead==='player';bidBtn.classList.toggle('poor',ask>S.cash);
+   bidBtn.innerHTML='Bid '+fmt(ask);bidBtn.disabled=bs.over||lead==='player'||(TUT.on&&!lead);bidBtn.classList.toggle('poor',ask>S.cash);
    pass.disabled=bs.over||lead==='player';ok.disabled=bs.over||lead==='player';
    inp.placeholder='Min '+fmt(ask);
   }
@@ -1881,12 +1882,14 @@ SCREENS.bid={
    const dt=Math.min(.05,(now-bs.last)/1000);bs.last=now;
    if(!bs.over&&!paused()){
     const l0=Math.ceil(state.left);state.t+=dt;state.left-=dt;bs.acc+=dt;
+    if(TUT.on&&state.leader!=='player')state.left=Math.max(state.left,BID_RESET);
     if(state.left>0&&state.left<=3&&Math.ceil(state.left)<l0)sfx('tick');
     if(bs.acc>=.2){bs.acc=0;const was=state.leader,r=rivalStep(unit,state);if(r.bid){sfx(was==='player'?'outbid':'rbid');sayBid(r.bid,state.price);rsay(r.bid,'bid',.7);if(was&&was!=='player'&&was!==r.bid)rsay(was,'outbid',.45);}r.out.forEach(id=>{sfx('rout');rsay(id,'out',.85);});if(r.bid||r.out.length)refresh();if(state.leader==='player'&&activeRivals()===0&&state.left>3.6)state.left=3.6;}
     hostTick();$('#bdT',side).style.width=Math.max(0,100*state.left/BID_MAX)+'%';
     if(state.left<=0){state.left=0;finish();}
    }
   }
+  TUT.bid=()=>bs;
   refresh();bs.raf=requestAnimationFrame(loop);
  },
  hide(){stop();}
@@ -2141,6 +2144,7 @@ SCREENS.dig={
    if(ds.modal||ds.fin)return;
    const t=Object.keys(TOOLS).find(k=>TOOLS[k].key===e.key);if(t){setTool(t);sfx('click');}};
   document.addEventListener('keydown',ds.key,true);
+  TUT.dig=()=>ds;
   setTool('shovel');progress();cond();
  },
  hide(){stopDs();}
@@ -2261,6 +2265,7 @@ SCREENS.reveal={
   const watch=params.lostTo!==undefined,rival=watch&&params.lostTo?RIVAL[params.lostTo]:null;
   let res;
   if(watch){const rsl=unit.trueValue;res={resale:rsl,profit:rsl-paid,xpGain:0,leveledUp:false,newItemIds:[],refund:0,setsDone:[]};}
+  else if(TUT.practice){const rsl=resaleValue(unit);res={resale:rsl,profit:rsl-paid,xpGain:0,leveledUp:false,newItemIds:[],refund:0,setsDone:[]};} // tutorial replay: practice only, nothing is paid out
   else{refreshTop();topHold=true;res=settleUnit(unit,paid);}
   // Order: lowest value first. A chest counts with its bonus items; its bonus items pop right after it (also lowest first).
   const pkg=it=>it.value+(it.chest&&it.chest.bonus?it.chest.bonus.reduce((a,b)=>a+b.value,0):0);
@@ -2365,7 +2370,7 @@ SCREENS.reveal={
    Cap.style.display='none';dig.remove();scene.querySelectorAll('.rv-spot,.rv-spec,.rv-flash').forEach(n=>n.remove());
    while(idx<seq.length)addEntry(seq[idx++]);finish();};
   const leave=(dest,placement)=>{if(nx.disabled)return;nx.disabled=hq.disabled=true;saveNow();
-   PF.ads.showMidgame(placement).catch(()=>false).then(()=>dest());};
+   (TUT.on?Promise.resolve(false):PF.ads.showMidgame(placement)).catch(()=>false).then(()=>dest());};
   nx.onclick=()=>leave(()=>go('scan',{siteId:unit.siteId}),'nextUnit');hq.onclick=()=>leave(()=>go('hq'),'toHq');
   // Digging beat: an excavator drives along the site's ground and scoops it away in three bites, dirt flies, the finds are uncovered.
   const dig=el('div','rv-dig'),stc=site.strata||['#8a7a66','#6e5f4f','#4e4338'],W=scene.clientWidth||800;
@@ -2499,6 +2504,7 @@ function showHelp(){
  +'<div class="center" style="font-size:14px;margin:-4px 0 14px;color:#d9d2f0">Level up to open new sites and perks, and spend cash on upgrades. At Lv. '+REBIRTH_LVL+' you can <b style="color:var(--yellow)">Rebirth</b>: start over with a permanent +'+Math.round(REBIRTH_BONUS*100)+'% resale bonus.</div>';
  const b=el('button','btn big','Got it!');b.style.width='100%';b.onclick=()=>{S.settings.seenHelp=true;save();closeModal();};
  w.appendChild(b);
+ if(typeof TUT!=='undefined'&&!TUT.on&&['hq','sites','collection','upgrades'].indexOf(curScreen)>=0){const tb=el('button','btn dark','\u25B6 Replay tutorial');tb.style.cssText='width:100%;margin-top:10px';tb.onclick=()=>{S.settings.seenHelp=true;save();closeModal();TUT.start();};w.appendChild(tb);}
  const f=el('div','mute center','You can open this again with the ? button');f.style.cssText='margin-top:10px;font-size:14px';w.appendChild(f);
  openModal(w);
 }
@@ -2539,6 +2545,122 @@ refreshTop=function(){rt0();const ce=$('#tCash');if(topHold||!ce)return;
 };
 document.addEventListener('pointerdown',function(e){const b=e.target.closest&&e.target.closest('.btn,.chip.ibtn,.mt-chip');if(!b||b.disabled)return;const p=pt(e);burst(p.x,p.y,{n:7,s:3.2,g:.12,L:20,r:2.6,c:b.classList.contains('red')?['#ff6b7d','#ffffff']:['#ffd966','#ffd0e6']});},true);
 let lb='';new MutationObserver(function(){const a=document.getElementById('bdA');if(!a){lb='';return;}if(a.textContent!==lb){const f=lb==='';lb=a.textContent;if(f)return;a.classList.remove('bpop');void a.offsetWidth;a.classList.add('bpop');const p=at(a);burst(p.x,p.y,{n:8,s:4,g:.1,L:24,r:3,c:['#ffd966','#ffd0e6']});}}).observe(view,{childList:true,subtree:true,characterData:true});
+})();
+/* ===== SECTION: TUTORIAL (M17) ===== */
+// Brand-new players skip HQ and land in a guided first dig: find a site -> scan -> bid -> dig -> sell.
+// The screens only check TUT.on (no inspection clock, the lot waits for the player, no ads); everything else is driven from here.
+const TUT={on:false,practice:false,scan:null,bid:null,dig:null};
+(function(){
+const SITE_ID='quarry',OPEN=100;
+const FINDS=[['rock',20,.37,.71],['trilobite',190,.50,.66],['copper_ore',130,.63,.71]]; // itemId, value, floor x, floor y
+let timer=0,card=null,key='',glow=[];
+const css=document.createElement('style');
+css.textContent='.tut{position:absolute;left:19px;width:750px;display:flex;justify-content:center;z-index:40;pointer-events:none}'
++'.tut-c{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:700px;padding:10px 12px 10px 18px;border-radius:18px;background:#120e24f2;border:2px solid var(--yellow);box-shadow:0 8px 24px #0009;animation:tutIn .25s}'
++'.tut-c b{display:block;font-size:12px;letter-spacing:.8px;color:var(--yellow)}.tut-c span{display:block;font-size:16px;font-weight:700;line-height:1.35}.tut-c span em{font-style:normal;color:var(--green)}'
++'.tut-c .btn{font-size:13px;padding:7px 10px;white-space:nowrap}'
++'.tut-glow{outline:4px solid var(--yellow)!important;outline-offset:3px;animation:tutGlow .9s ease-in-out infinite alternate}'
++'@keyframes tutGlow{from{outline-color:var(--yellow)}to{outline-color:transparent}}@keyframes tutIn{from{opacity:0;transform:translateY(-8px)}}';
+document.head.appendChild(css);
+
+function makeUnit(){
+ const items=FINDS.map(([id,value,px,py])=>{const d=ITEM[id];return{itemId:id,value,fake:false,shows:id,cat:d.cat,size:sizeOf(d),chest:null,px,py};});
+ const unit={id:'tutorial',label:'Practice Pit',siteId:SITE_ID,items,trueValue:items.reduce((a,i)=>a+i.value,0),openingBid:OPEN,rivals:[],seed:1};
+ unit.rivals=makeRivals(SITE_ID,unit).slice(0,3);
+ // One rival takes the opening price and folds as soon as the player outbids; the rest sit out.
+ const lead=unit.rivals.find(r=>!RIVAL[r.id].snipe)||unit.rivals[0];
+ unit.rivals.forEach(r=>{r.bluff=1;r.wallet=5000;r.valuation=0;});
+ lead.valuation=(OPEN+5)/(RIVAL[lead.id].dropAt*eqVal('boss'));
+ return unit;
+}
+function unglow(){glow.forEach(n=>n.classList.remove('tut-glow'));glow=[];}
+function light(...ns){ns=ns.filter(Boolean);if(ns.length===glow.length&&ns.every((n,i)=>n===glow[i]&&n.classList.contains('tut-glow')))return;unglow();ns.forEach(n=>n.classList.add('tut-glow'));glow=ns;}
+function say(step,text,top,wide){
+ card.style.top=(top||128)+'px';card.style.width=wide?'1162px':'';
+ if(key===step+text)return;key=step+text;
+ $('.tut-t b',card).textContent='TUTORIAL \u00B7 '+step;$('.tut-t span',card).innerHTML=text;
+}
+function touch(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
+function findBtn(label){return [...view.querySelectorAll('.btn')].find(b=>b.textContent.indexOf(label)===0);}
+
+function sitesStep(){
+ const cards=[...view.querySelectorAll('.scard')];if(!cards.length)return;
+ const back=view.querySelector('.sh .btn');if(back)back.style.display='none';
+ cards.forEach((c,i)=>{const b=c.querySelector('.btn');if(b&&i>0){b.disabled=true;b.style.opacity=.45;}});
+ const q=cards[0],vp=view.querySelector('.svp'),r=q.getBoundingClientRect(),v=vp.getBoundingClientRect();
+ const seen=r.left>=v.left-6&&r.right<=v.right+6;
+ if(!seen){light(view.querySelector('#sPrev'));say('FIND A DIG SITE','Use the arrows to slide back to the <em>Backyard Quarry</em>.',66,1);return;}
+ light(q.querySelector('.btn'));
+ say('FIND A DIG SITE','Every dig site is an auction with its own starting bid, value and rivals. Pick the <em>Backyard Quarry</em> and tap <em>Go</em>.',66,1);
+}
+function scanStep(){
+ const st=TUT.scan&&TUT.scan();if(!st)return;
+ const go1=st.startBtn,leave=findBtn('Leave');if(leave)leave.style.display='none';
+ const seen=st.f.filter(v=>v&6).length,xrayed=st.f.some(v=>v&4),ready=seen===st.f.length&&xrayed;
+ go1.disabled=!ready;
+ const xr=findBtn('\u25B6 +1');if(xr)xr.style.display='none';
+ if(seen<st.f.length&&!xrayed){light(null);say('SCAN 1/3',(touch()?'Drag your finger':'Move your mouse')+' over the blue shapes to scan what is buried. <em>'+seen+'/'+st.f.length+' found</em>');}
+ else if(!xrayed){light(st.xBtn);say('SCAN 2/3',st.xr.aim?'Now tap one of the finds to see exactly what it is.':'The X-ray shows exactly what a find is and what it is worth. Tap <em>X-ray scan</em>.');}
+ else if(seen<st.f.length){light(null);say('SCAN 2/3','Scan the rest of the finds too. <em>'+seen+'/'+st.f.length+' found</em>');}
+ else{light(go1);say('SCAN 3/3','You know what is down there. Tap <em>Start bidding</em>.');}
+}
+function bidStepUi(){
+ const bs=TUT.bid&&TUT.bid();if(!bs)return;
+ const col=view.querySelector('.bd-col');if(!col)return;
+ const cust=col.querySelector('.bd-cust'),pass=col.querySelector('.btn.red');
+ if(cust)cust.style.display='none';if(pass)pass.style.display='none';
+ const lead=bs.state.leader;
+ if(bs.over){light(null);say('AUCTION',lead==='player'?'<em>You won the lot!</em> Time to dig it up.':'The lot is closed.');}
+ else if(!lead){light(null);say('AUCTION 1/3','Rivals want this dig too. Watch the first bid come in.');}
+ else if(lead!=='player'){light(bs.bidBtn);say('AUCTION 2/3',RIVAL[lead].name+' is leading. These finds are worth about <em>$340</em>, so outbid them. Tap <em>Bid</em>.');}
+ else{light(null);say('AUCTION 3/3','You are leading. If nobody answers before the red bar runs out, it is yours. Bid under what a dig is worth to make a profit.');}
+}
+function digStep(){
+ const ds=TUT.dig&&TUT.dig();if(!ds)return;
+ const rush=findBtn('Rush');if(rush)rush.style.display='none';
+ const tool=n=>view.querySelector('.dg-tool[data-t="'+n+'"]');
+ if(ds.fin){light(null);say('DIG','Nice digging. Damaged finds sell for less, so gentle pays.');return;}
+ if(ds.modal){light(null);say('DIG','Tap when the needle is in the <em>green</em> to crack the rock cleanly.',80);return;}
+ const dirt=ds.ms.filter(m=>m.phase==='dirt'),crust=ds.ms.filter(m=>m.phase==='crust');
+ if(dirt.length===ds.ms.length){light(ds.tool==='shovel'?null:tool('shovel'));say('DIG 1/3','Drag over a dirt mound to clear it. The <em>Shovel</em> is fast.');}
+ else if(dirt.length){const frag=dirt.some(m=>m.frag);
+  if(frag){light(ds.tool==='brush'?null:tool('brush'));say('DIG 2/3','Fossils are fragile. Pick the <em>Brush</em> and clear the middle gently for a polish bonus.');}
+  else{light(null);say('DIG 2/3','Clear the rest of the dirt.');}}
+ else if(crust.length){light(ds.tool==='pick'?crust[0].cr:tool('pick'));say('DIG 3/3',ds.tool==='pick'?'Now tap the <em>rock</em> to strike it.':'This find is stuck in rock. Choose the <em>Pick</em>.');}
+ else{light(null);say('DIG','All clear!');}
+}
+function revealStep(){
+ const hq=findBtn('Back to HQ')||findBtn('Finish tutorial'),nx=findBtn('Next unit');if(!hq)return;
+ if(nx)nx.style.display='none';
+ if(hq.style.display==='none'){light(null);say('SELL','Your finds are sold to buyers one by one.',80);return;}
+ if(hq.textContent!=='Finish tutorial \u25B6'){hq.textContent='Finish tutorial \u25B6';hq.className='btn big';}
+ light(hq);say('DONE','<em>Profit = resale value minus your bid.</em> Spend it on upgrades and level up to open new dig sites.',80);
+}
+function tick(){
+ if(!TUT.on)return;
+ if(curScreen==='hq'){end(true);return;}
+ card.style.display=$('.modal-bg')?'none':'flex';
+ const f={sites:sitesStep,scan:scanStep,bid:bidStepUi,dig:digStep,reveal:revealStep}[curScreen];if(f)f();
+}
+function end(completed){
+ TUT.on=false;TUT.practice=false;clearInterval(timer);unglow();if(card){card.remove();card=null;}key='';
+ S.tutorialDone=true;S.settings.seenHelp=true;saveNow();
+ PF.track(completed?'tutorial_complete':'tutorial_skip',{});
+ if(completed)toast('Tutorial complete. Welcome, digger!');
+}
+// New = never finished or skipped it, never bought a unit, never dismissed the old how-to popup.
+TUT.makeUnit=makeUnit;
+TUT.needed=()=>!S.tutorialDone&&!S.stats.unitsBought&&!S.settings.seenHelp&&!S.xp&&S.level===1;
+TUT.start=function(){
+ TUT.on=true;TUT.practice=!!S.tutorialDone;key='';
+ card=el('div','tut','<div class="tut-c"><div class="tut-t"><b></b><span></span></div><button class="btn dark">Skip tutorial</button></div>');
+ stage.appendChild(card);
+ $('button',card).onclick=()=>{end(false);go('hq');};
+ PF.track('tutorial_start',{});
+ S.siteId=SITE_ID;
+ go('sites');
+ timer=setInterval(tick,100);tick();
+};
 })();
 /* ===== SECTION: SOUND_HOOKS (M13) ===== */
 (function(){
@@ -2585,6 +2707,7 @@ document.addEventListener('pointerover',function(e){
  PF.back.set(()=>{
   if($('#lockBg'))return true;
   if($('#modalBg')){closeModal();return true;}
+  if(TUT.on){toast('Finish the tutorial or tap Skip tutorial');return true;}
   const c=curScreen;
   if(c==='scan'){go('sites');return true;}
   if(c==='sites'||c==='collection'||c==='upgrades'||c==='reveal'){go('hq');return true;}
@@ -2594,8 +2717,9 @@ document.addEventListener('pointerover',function(e){
  const stubs={sites:['Find Dig Sites','M2'],scan:['Scan','M3'],bid:['Bidding','M4'],reveal:['Reveal','M5'],collection:['Collection','M7'],upgrades:['Upgrades','M7']};
  for(const k in stubs){if(!SCREENS[k])stubScreen(k,stubs[k][0],stubs[k][1]);}
  window.BD={S:()=>S,go,save,addCash,addXp,resetSave,SCREENS};
- refreshTop();go('hq');
- if(!S.settings.seenHelp)setTimeout(showHelp,400);
+ refreshTop();
+ if(TUT.needed())TUT.start();
+ else{go('hq');if(!S.settings.seenHelp)setTimeout(showHelp,400);}
  PF.loading.stop();
  }
 })();
