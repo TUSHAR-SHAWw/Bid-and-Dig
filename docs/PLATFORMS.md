@@ -43,7 +43,7 @@ Exclusive capabilities (`storage`, `ads`, `exit`) go to the highest-priority act
 ## What the game does through the platform
 
 - **Saves:** `Platform.storage` (CrazyGames data / Android Preferences, always mirrored to localStorage; an existing local save is migrated up on first run).
-- **Ads:** a midgame ad when leaving the Reveal screen (120 s cooldown, none in the first 60 s), and an optional rewarded "+1 X-ray scan" button on the scan screen (once per unit, only shown if a rewarded provider exists). Audio is muted and the game paused while an ad plays. Tune in `PLATFORM_CONFIG` (`build/targets.json` -> `config.ads`).
+- **Ads:** a midgame ad when leaving the Reveal screen after every 3rd auction round (`MID_EVERY` in `index.html`), and optional rewarded buttons: +1 X-ray scan, +25% sale bonus or loss recovery, double daily gift, and sponsor cash (3 per day). Audio is muted and the game paused while an ad plays. Tune in `PLATFORM_CONFIG` (`build/targets.json` -> `config.ads`).
 - **Lifecycle:** loading start/stop, gameplay start/stop (scan, bid and dig count as gameplay; popups and the portrait warning suspend it), happytime on wins and level-ups, save on app pause, Android back button (closes popups, steps back a screen, exits from HQ).
 - **Analytics:** `Platform.track(name, params)` events `unit_result`, `rewarded_xray`; attach any analytics module.
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.7.3-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.7.4-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -405,7 +405,8 @@ const SAVE_KEY='bidanddig_save_v1';
 const PF=window.Platform; // platform facade (see platform/core.js): storage, ads, lifecycle
 function defaultState(){return{v:1,cash:1000,xp:0,level:1,prestige:0,
  stats:{unitsBought:0,totalProfit:0,bestDeal:0,weeklyProfit:0},collection:{},upgrades:{},
- missions:{day:'',list:[]},daily:{lastClaim:'',streak:0},bestFinds:[],settings:{mute:false,music:true,seenHelp:false},badges:{},tutorialDone:false,siteId:null};}
+ missions:{day:'',list:[]},daily:{lastClaim:'',streak:0},bestFinds:[],settings:{mute:false,music:true,seenHelp:false},badges:{},tutorialDone:false,siteId:null,
+ ads:{rounds:0,day:'',cashUsed:0,giftDay:'',giftAmt:0}};}
 let S=defaultState();
 function deepMerge(base,src){
  if(!src||typeof src!=='object')return base;
@@ -423,6 +424,18 @@ function save(){clearTimeout(_saveT);_saveT=setTimeout(saveNow,200);}
 function saveNow(){try{PF.storage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function resetSave(){try{PF.storage.removeItem(SAVE_KEY);}catch(e){}S=defaultState();refreshTop();go('hq');}
 function addCash(n){S.cash=Math.round(S.cash+n);refreshTop();save();document.dispatchEvent(new CustomEvent('bd:cashchange',{detail:{cash:S.cash,delta:n}}));}
+/* Ads: interstitial after every MID_EVERY auction rounds; opt-in rewarded buttons. */
+const MID_EVERY=3,SPONSOR_PER_DAY=3,SALE_BOOST=.25;
+let adBusy=false;
+// Returns a button (or null without a rewarded provider). lock = buttons to hold while the ad loads and plays.
+function adButton(label,placement,onReward,lock){
+ if(!PF.ads.rewardedAvailable(placement))return null;
+ const b=el('button','btn dark','\u25B6 '+label);b.title='Watch a short ad';b.style.cssText='font-size:15px;padding:8px 12px';
+ b.onclick=()=>{if(adBusy||b.disabled||paused())return;const hold=v=>{adBusy=b.disabled=v;(lock||[]).forEach(x=>x.disabled=v);};hold(true);
+  PF.ads.showRewarded(placement).then(r=>{hold(false);
+   if(r==='rewarded'){b.remove();onReward();PF.track('rewarded_'+placement,{level:S.level});}
+   else if(r==='unavailable'||r==='error')toast('No ad available right now');});};
+ return b;}
 let topHold=false; // true while the Reveal screen hides the outcome
 function addXp(n){
  S.xp+=Math.max(0,Math.round(n));let up=false;
@@ -1226,8 +1239,12 @@ function render(){
  gc.innerHTML='<div class="hq-h"><span>DAILY GIFT</span><span>Streak: '+(g.can?g.streak-1<0?0:g.streak-1:g.streak)+'</span></div><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-size:22px;font-weight:800;color:var(--green)">'+fmt(g.amount)+'</div><div class="hq-days" style="margin-top:8px;margin-right:200px">'+pips+'</div></div></div>';
  const gb=el('button',g.can?'btn money':'btn',g.can?'Claim':'Come back tomorrow');gb.style.cssText='font-size:16px;padding:8px 14px;position:absolute;right:14px;top:38px';gc.style.position='relative';
  if(!g.can){gb.className='btn dark';gb.disabled=true;}
- gb.onclick=()=>{const gi=giftInfo();if(!gi.can)return;S.daily.lastClaim=_today();S.daily.streak=gi.streak;addCash(gi.amount);sfx('coin');toast('Daily gift +'+fmt(gi.amount));render();};
+ gb.onclick=()=>{const gi=giftInfo();if(!gi.can)return;S.daily.lastClaim=_today();S.daily.streak=gi.streak;S.ads.giftDay=_today();S.ads.giftAmt=gi.amount;addCash(gi.amount);sfx('coin');toast('Daily gift +'+fmt(gi.amount));render();};
  gc.appendChild(gb);side.appendChild(gc);
+ const again=()=>{if(curScreen==='hq')render();};
+ if(!g.can&&S.ads.giftDay===_today()&&S.ads.giftAmt){
+  const x=adButton('Double it','gift',()=>{const n=S.ads.giftAmt;S.ads.giftAmt=0;addCash(n);saveNow();sfx('coin');toast('Gift doubled +'+fmt(n));again();});
+  if(x){x.style.cssText+=';position:absolute;right:14px;top:38px';gb.remove();gc.appendChild(x);}}
  // missions
  const mc=el('div','card');mc.style.padding='10px 14px';mc.innerHTML='<div class="hq-h"><span>DAILY MISSIONS</span></div>';
  S.missions.list.forEach(m=>{
@@ -1240,6 +1257,11 @@ function render(){
   else a.innerHTML='<span style="color:var(--yellow)">'+fmt(m.reward)+'</span>';
   mc.appendChild(r);});
  side.appendChild(mc);
+ // sponsor cash: a few rewarded top-ups per day, scaled to level
+ if(S.ads.day!==_today()){S.ads.day=_today();S.ads.cashUsed=0;}
+ if(S.ads.cashUsed<SPONSOR_PER_DAY){const amt=niceNum(DAILY_GIFT.days[0]*DAILY_GIFT.scale(S.level));
+  const x=adButton('Sponsor cash +'+fmt(amt)+' ('+(SPONSOR_PER_DAY-S.ads.cashUsed)+' left)','sponsor',()=>{S.ads.cashUsed++;addCash(amt);saveNow();sfx('coin');toast('Sponsor cash +'+fmt(amt));again();});
+  if(x)side.appendChild(x);}
  // goal + weekly
  const nx=SITES.filter(s=>s.lvl>S.level).sort((a,b)=>a.lvl-b.lvl)[0];
  const gl=el('div','card');gl.style.padding='10px 14px';
@@ -2336,6 +2358,9 @@ SCREENS.reveal={
    const bonus=res.resale-unit.trueValue;
    re.textContent=fmt(res.resale);re.style.color='var(--green)';
    const win=res.profit>0;
+   if(!watch&&!TUT.on&&res.profit){const amt=Math.max(1,Math.round(Math.abs(res.profit)*SALE_BOOST));
+    const ab=adButton((win?'Bonus +':'Recover +')+fmt(amt),win?'saleBonus':'recover',()=>{addCash(amt);saveNow();rs&&(rs.boosted=true);sfx('coin');toast((win?'Sale bonus +':'Recovered +')+fmt(amt));},[nx,hq]);
+    if(ab)nx.parentNode.insertBefore(ab,nx);}
    if(watch){
     if(!rival){pk.textContent='Not sold';pv2.textContent='\u2014';$('#rvFl',side).textContent='The unit stays with the house.';}
     else{pv2.textContent=(win?'+':'')+fmt(res.profit);pv2.style.color=win?'var(--green)':'var(--red)';$('#rvFl',side).textContent=win?'They had a good nose...':'They overpaid on this one.';}
@@ -2369,8 +2394,14 @@ SCREENS.reveal={
   sk.onclick=()=>{if(!rs||rs.done)return;rs.skip=true;rs.speed=0;rs.timers.forEach(clearTimeout);rs.timers=[];
    Cap.style.display='none';dig.remove();scene.querySelectorAll('.rv-spot,.rv-spec,.rv-flash').forEach(n=>n.remove());
    while(idx<seq.length)addEntry(seq[idx++]);finish();};
-  const leave=(dest,placement)=>{if(nx.disabled)return;nx.disabled=hq.disabled=true;saveNow();
-   (TUT.on?Promise.resolve(false):PF.ads.showMidgame(placement)).catch(()=>false).then(()=>dest());};
+  const leave=(dest,placement)=>{if(nx.disabled)return;nx.disabled=hq.disabled=true;
+   let due=false;
+   if(!TUT.on){S.ads.rounds++;
+    // a player who just watched a rewarded ad gets the break one round later
+    due=S.ads.rounds>=MID_EVERY&&!(rs&&rs.boosted)&&PF.ads.midgameReady(placement);
+    if(due)S.ads.rounds=0;}
+   saveNow();
+   (due?PF.ads.showMidgame(placement):Promise.resolve(false)).catch(()=>false).then(()=>dest());};
   nx.onclick=()=>leave(()=>go('scan',{siteId:unit.siteId}),'nextUnit');hq.onclick=()=>leave(()=>go('hq'),'toHq');
   // Digging beat: an excavator drives along the site's ground and scoops it away in three bites, dirt flies, the finds are uncovered.
   const dig=el('div','rv-dig'),stc=site.strata||['#8a7a66','#6e5f4f','#4e4338'],W=scene.clientWidth||800;
