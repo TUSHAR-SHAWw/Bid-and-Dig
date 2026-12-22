@@ -3,7 +3,8 @@
 > Purpose: lets ANY Claude account/session continue exactly where the last one stopped, and lets several accounts build different parts in parallel.
 > Read order: **handoff.md (this) → plan.md → index.html**. Update this file at the end of EVERY turn.
 
-- Build ID: `1.7.2-M17`   (also written in the first comment of index.html; bump on every change)
+- 1.7.3: fixed rewarded +1 X-ray reward being lost (clock now holds while the ad loads; reward reopens an ended scan with 5s). Android appId = com.crezolutionstudio.bidanddig. Not yet tested on a real phone.
+- Build ID: `1.7.3-M17`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H30
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)

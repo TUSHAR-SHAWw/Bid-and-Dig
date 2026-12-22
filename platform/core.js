@@ -23,7 +23,7 @@
   'use strict';
   const DEFAULTS = {
     debug: false,
-    ads: { midgameCooldownMs: 120000, firstAdGraceMs: 60000, timeoutMs: 90000,
+    ads: { midgameCooldownMs: 120000, firstAdGraceMs: 60000, timeoutMs: 180000,
            placements: { nextUnit: true, toHq: true, xray: true } },
     android: {}, crazygames: {}
   };

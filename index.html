@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.7.2-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.7.3-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1605,7 +1605,7 @@ function compose(){
 }
 function frame(now){
  if(!st)return;st.raf=requestAnimationFrame(frame);
- const dt=paused()?0:Math.min(.05,(now-st.last)/1000);st.last=now;st.t+=dt;
+ const dt=paused()||st.adWait?0:Math.min(.05,(now-st.last)/1000);st.last=now;st.t+=dt;
  const P=st.params,u=st.unit,cw=st.cw,ch=st.ch,xr=st.xr,R=P.beamRadius;
  if(xr.on){xr.t+=dt;if(xr.t>=XR_T){xr.on=false;}}
  if(!st.ended&&st.t>=LID_T&&!xr.on&&!TUT.on){const s0=Math.ceil(st.left);st.left-=dt;if(st.left<=0){st.left=0;st.ended=true;endScan();}else if(s0<=3&&Math.ceil(st.left)<s0)sfx('tick');}
@@ -1670,9 +1670,9 @@ SCREENS.scan={
   const xw=el('div');xw.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px';xw.appendChild(xb);
   if(PF.ads.rewardedAvailable('xray')){
    const rb=el('button','btn dark','\u25B6 +1 scan');rb.title='Watch a short ad for one extra X-ray scan';rb.style.cssText='font-size:15px;padding:8px 12px';
-   rb.onclick=()=>{if(rb.disabled||paused())return;rb.disabled=true;
-    PF.ads.showRewarded('xray').then(r=>{
-     if(r==='rewarded'&&st&&!st.ended){st.xLeft++;rb.remove();toast('Bonus X-ray scan!');PF.track('rewarded_xray',{site:unit.siteId});}
+   rb.onclick=()=>{if(rb.disabled||paused())return;const mine=st,hold=b=>{mine.adWait=go1.disabled=lv.disabled=b;};rb.disabled=true;hold(true);
+    PF.ads.showRewarded('xray').then(r=>{hold(false);if(st!==mine)return;
+     if(r==='rewarded'){st.xLeft++;if(st.ended||st.left<5){st.ended=false;st.left=Math.max(st.left,5);go1.classList.remove('pulse');}rb.remove();toast('Bonus X-ray scan!');PF.track('rewarded_xray',{site:unit.siteId});}
      else{rb.disabled=false;if(r==='unavailable'||r==='error')toast('No ad available right now');}});};
    xw.appendChild(rb);}
   side.append(xw,bt);

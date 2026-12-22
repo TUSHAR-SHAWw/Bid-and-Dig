@@ -1,5 +1,5 @@
 {
-  "appId": "com.example.bidanddig",
+  "appId": "com.crezolutionstudio.bidanddig",
   "appName": "Bid and Dig",
   "webDir": "../dist/playstore/www",
   "android": { "allowMixedContent": false },

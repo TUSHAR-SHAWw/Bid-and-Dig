@@ -64,7 +64,9 @@
           once(A, 'onRewardedVideoAdDismissed', () => end(earned ? 'rewarded' : 'dismissed'));
           once(A, 'onRewardedVideoAdFailedToShow', () => end('error'));
           ctx.adStarted();
-          try { await A.showRewardVideoAd(); } catch (e) { end('error'); }
+          // resolves when the reward is earned, rejects if closed early or if showing fails
+          try { await A.showRewardVideoAd(); earned = true; }
+          catch (e) { end(e && e.code === 'REWARDED_AD_CANCELLED' ? 'dismissed' : 'error'); }
         })
       }
     }
