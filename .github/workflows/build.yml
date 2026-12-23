@@ -1,0 +1,134 @@
+name: Build
+
+# One source, three outputs. Edit index.html / art_v2.js / platform/ as normal and push:
+#   - CrazyGames zip     (dist/crazygames.zip)
+#   - Web zip            (dist/web.zip: itch.io, own site)
+#   - Android test APK   (installable on a phone, Google TEST ads only)
+#   - Android Play AAB   (only when you run this workflow by hand with "release" ticked; needs the secrets in docs/ANDROID_CI.md)
+on:
+  push:
+    branches: [main, ci-pipeline]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Also build the signed Play Store AAB (needs the repository secrets from docs/ANDROID_CI.md)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Google's public TEST ad ids. The test APK always uses these, even if real ids are ever committed to mobile/admob.config.json.
+  TEST_APP_ID: ca-app-pub-3940256099942544~3347511713
+  TEST_INTERSTITIAL_ID: ca-app-pub-3940256099942544/1033173712
+  TEST_REWARDED_ID: ca-app-pub-3940256099942544/5224354917
+
+jobs:
+  web:
+    name: CrazyGames and web zips
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Build the web targets
+        run: |
+          node build/build.mjs --list
+          node build/build.mjs --target crazygames
+          node build/build.mjs --target web
+      - name: The build must not have changed any source file
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bid_and_Dig_crazygames
+          path: dist/crazygames.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bid_and_Dig_web
+          path: dist/web.zip
+          if-no-files-found: error
+
+  android-debug:
+    name: Android test APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }          # Capacitor 9's CLI needs Node 24
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v4   # installs the SDK tools and accepts the licences, so Gradle can fetch what it needs
+      - name: Build the game for Android (Google test ads)
+        env:
+          ADMOB_INTERSTITIAL_ID: ${{ env.TEST_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ env.TEST_REWARDED_ID }}
+        run: node build/build.mjs --target playstore
+      - name: Create and patch the Android project
+        env:
+          ADMOB_APP_ID: ${{ env.TEST_APP_ID }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME="$(node -p "require('./package.json').version")-test"
+          node mobile/scripts/setup-android.mjs
+      - name: Build the APK
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bid_and_Dig_test_apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  android-release:
+    name: Android Play Store AAB
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    env:
+      ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+      ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+      ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v4
+      - name: Set the version code
+        # Play needs a bigger number for every upload. If you already uploaded versions by hand, set the repository variable VERSION_CODE_OFFSET to your last versionCode.
+        env: { OFFSET: '${{ vars.VERSION_CODE_OFFSET }}' }
+        run: echo "VERSION_CODE=$(( ${{ github.run_number }} + ${OFFSET:-0} ))" >> "$GITHUB_ENV"
+      - name: Check the secrets
+        env: { KEYSTORE_BASE64: '${{ secrets.KEYSTORE_BASE64 }}' }
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ -n "$KEYSTORE_BASE64" ] || fail "secret KEYSTORE_BASE64 is missing (see docs/ANDROID_CI.md)"
+          [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ] || fail "KEYSTORE_PASSWORD, KEY_ALIAS or KEY_PASSWORD is missing"
+          [ -n "$ADMOB_APP_ID" ] || fail "secret ADMOB_APP_ID is missing"
+          case "$ADMOB_APP_ID" in *3940256099942544*) fail "ADMOB_APP_ID is Google's test id" ;; esac
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+      - name: 'Build the game for Android (release build refuses Google test ad ids)'
+        run: node build/build.mjs --target playstore --release
+      - name: Create and patch the Android project
+        run: |
+          export VERSION_NAME="$(node -p "require('./package.json').version")"
+          node mobile/scripts/setup-android.mjs
+      - name: Build the signed AAB
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bid_and_Dig_play_store_aab
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
