@@ -5,7 +5,7 @@
 
 - 1.7.3: fixed rewarded +1 X-ray reward being lost (clock now holds while the ad loads; reward reopens an ended scan with 5s). Android appId = com.crezolutionstudio.bidanddig. Not yet tested on a real phone.
 - 1.7.4: interstitial every 3 auction rounds (MID_EVERY, replaces the 120s timer). New rewarded ads: +25% sale bonus / loss recovery on Reveal, double daily gift, sponsor cash 3/day in HQ. Tested with mock AdMob only.
-- Build ID: `1.7.7-M17`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.7.8-M17`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H30
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -151,3 +151,4 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-23 · - · L3 · 1.7.5-M17 · bigger text on the bidding screen (SCR_BID CSS only; side panel wider via `.bd-cols`, tighter spacing). Checked in headless Chromium, not on a real phone · next: playtest feedback
 - 2026-12-23 · - · L1+L4 · 1.7.6-M17 · win banner text now tiered by profit/paid (JACKPOT only at 200%+); new music loop (118 BPM, C major); cash register sound `SFX.register` on `.btn.big` · next: playtest feedback
 - 2026-12-23 · - · L1 · 1.7.7-M17 · music replaced with cosy lo-fi chill loop (74 BPM, F major), softer music lowpass · next: playtest feedback
+- 2026-12-23 · - · L3 · 1.7.8-M17 · removed number spinner arrows from the custom bid input · next: playtest feedback
