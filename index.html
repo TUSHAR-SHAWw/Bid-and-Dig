@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.7.8-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.7.9-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1598,7 +1598,7 @@ function compose(){
  const c=st.ctx,cw=st.cw,ch=st.ch,u=st.unit,P=st.params;
  c.setTransform(st.dpr,0,0,st.dpr,0,0);c.clearRect(0,0,cw,ch);c.drawImage(st.bg,0,0,cw,ch);
  const order=u.items.map((_,i)=>i).sort((a,b)=>u.items[a].py-u.items[b].py);
- const R=P.beamRadius,live=!st.static&&!st.ended&&st.t>=LID_T-.3;
+ const R=P.beamRadius,live=!st.static&&!st.ended&&!st.xr.aim&&st.t>=LID_T-.3;
  order.forEach(i=>{const it=u.items[i],f=st.f[i],x=it.px*cw,y=it.py*ch,sz=SPR[it.size];let hov=false;
   if(!st.static){const d=Math.hypot(st.sx-x,st.sy-y);hov=(live&&d<R+RAD[it.size]*.3)||(st.xr.on&&d<R*1.15+RAD[it.size]*.3);}
   if(f&6||hov)drawItem(c,i);
@@ -1631,7 +1631,7 @@ function frame(now){
  const dt=paused()||st.adWait?0:Math.min(.05,(now-st.last)/1000);st.last=now;st.t+=dt;
  const P=st.params,u=st.unit,cw=st.cw,ch=st.ch,xr=st.xr,R=P.beamRadius;
  if(xr.on){xr.t+=dt;if(xr.t>=XR_T){xr.on=false;}}
- if(!st.ended&&st.t>=LID_T&&!xr.on&&!TUT.on){const s0=Math.ceil(st.left);st.left-=dt;if(st.left<=0){st.left=0;st.ended=true;endScan();}else if(s0<=3&&Math.ceil(st.left)<s0)sfx('tick');}
+ if(!st.ended&&st.t>=LID_T&&!xr.on&&!xr.aim&&!TUT.on){const s0=Math.ceil(st.left);st.left-=dt;if(st.left<=0){st.left=0;st.ended=true;endScan();}else if(s0<=3&&Math.ceil(st.left)<s0)sfx('tick');}
  // lidar ping: expands from the bottom centre of the room up to P.lidar of the way to the far corner
  st.ox=cw*.5;st.oy=ch*.93;st.maxR=P.lidar*Math.hypot(cw*.46,ch*.5);
  st.ring=Math.min(1,Math.max(0,st.t-.15)/1.5)*st.maxR;
@@ -1644,7 +1644,7 @@ function frame(now){
  if(!st.ended&&st.t>=LID_T-.3)u.items.forEach((it,i)=>{
   const d=Math.hypot(st.sx-it.px*cw,st.sy-it.py*ch);
   if(xr.on&&d<R*1.15+RAD[it.size]*.3){if(!(st.f[i]&4)){st.f[i]|=7;sfx('xfound');changed=true;}}
-  else if(!(st.f[i]&2)){if(d<R+RAD[it.size]*.35){st.prog[i]+=dt*2.6;if(st.prog[i]>=1){st.f[i]|=3;sfx('found');changed=true;}}else st.prog[i]=Math.max(0,st.prog[i]-dt*.6);}});
+  else if(!xr.aim&&!(st.f[i]&2)){if(d<R+RAD[it.size]*.35){st.prog[i]+=dt*2.6;if(st.prog[i]>=1){st.f[i]|=3;sfx('found');changed=true;}}else st.prog[i]=Math.max(0,st.prog[i]-dt*.6);}});
  if(changed)st.foundEl.textContent=st.f.filter(v=>v&6).length;
  compose();
  if(st.ended){const c=st.ctx;c.font='800 30px Poppins,Nunito,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle=OL;c.fillStyle='#ffc933';c.strokeText("Time's up!",cw/2,ch*.075);c.fillText("Time's up!",cw/2,ch*.075);}
