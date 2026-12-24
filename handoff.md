@@ -5,7 +5,7 @@
 
 - 1.7.3: fixed rewarded +1 X-ray reward being lost (clock now holds while the ad loads; reward reopens an ended scan with 5s). Android appId = com.crezolutionstudio.bidanddig. Not yet tested on a real phone.
 - 1.7.4: interstitial every 3 auction rounds (MID_EVERY, replaces the 120s timer). New rewarded ads: +25% sale bonus / loss recovery on Reveal, double daily gift, sponsor cash 3/day in HQ. Tested with mock AdMob only.
-- Build ID: `1.7.6-M17`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.7.7-M17`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H30
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -150,3 +150,4 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-19 · - · L4 · 1.4.0-M14 · HQ is now a digging tool room whose interior depends on rank (PROPOSED tiers, tunable in `HQ_TIERS` in SCR_HQ: Tool Shed Lv 1-3 = small wooden shed inside dark soil; Garage Workshop Lv 4-7; Field Office Lv 8-11; Dig Lab Lv 12-15; Tycoon HQ Lv 16-20 = full-size marble hall). `hqDraw(canvas,tier)` paints the room (canvas behind the HQ scene; walls, floor, tools on pegboards, benches, lab/drill rig, vault, trophy case with gold pick and shovel, lights); `hqTier(level)`. The scene tab now shows the room name; a small chip under it shows 'Lv. N · rank · next room at Lv. X'. Best Finds is now a smaller 420px shelf mounted on the back wall (frame colour per tier, icons 52px, values >= 100k abbreviated); stats stay at the bottom; `.hq-lamp` no longer used. Rebirth drops the room back to the Tool Shed (level resets). Verified: syntax OK, headless screenshots of all 5 tiers + filled shelf, no JS errors. Not playtested on a phone · next: playtest, tell me which rooms to change
 - 2026-12-23 · - · L3 · 1.7.5-M17 · bigger text on the bidding screen (SCR_BID CSS only; side panel wider via `.bd-cols`, tighter spacing). Checked in headless Chromium, not on a real phone · next: playtest feedback
 - 2026-12-23 · - · L1+L4 · 1.7.6-M17 · win banner text now tiered by profit/paid (JACKPOT only at 200%+); new music loop (118 BPM, C major); cash register sound `SFX.register` on `.btn.big` · next: playtest feedback
+- 2026-12-23 · - · L1 · 1.7.7-M17 · music replaced with cosy lo-fi chill loop (74 BPM, F major), softer music lowpass · next: playtest feedback
