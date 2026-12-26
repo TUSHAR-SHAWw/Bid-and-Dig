@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_ID: 1.8.0-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
+<!-- BUILD_ID: 1.8.1-M17 | last milestone: M17 (guided first-dig tutorial for new players) | see handoff.md and plan.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2539,6 +2539,15 @@ SCREENS.upgrades={show(){if(!$('#cssMt')){const t=el('style');t.id='cssMt';t.tex
  render();}};
 })();
 /* ===== SECTION: SCR_HELP ===== */
+const PRIVACY_URL='https://sites.google.com/view/bidanddig/privacy-policy',SUPPORT_URL='https://sites.google.com/view/bidanddig/support';
+// Policy and support links (not on CrazyGames, which restricts outside links) and the ad consent button where the law needs it.
+function privacyRow(w){
+ if(PF.modules().indexOf('crazygames')>=0)return;
+ const r=el('div','center');r.style.cssText='display:flex;justify-content:center;align-items:center;gap:22px;margin-top:8px;font-size:16px';
+ [['Privacy Policy',PRIVACY_URL],['Support',SUPPORT_URL]].forEach(([t,u])=>{const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noopener';a.style.cssText='color:var(--yellow);font-weight:700;padding:6px';r.appendChild(a);});
+ if(PF.privacy.required()){const b=el('button','btn dark','Privacy options');b.style.cssText='font-size:16px;padding:8px 14px';b.onclick=()=>PF.privacy.show();r.appendChild(b);}
+ w.appendChild(r);
+}
 function showHelp(){
  const w=el('div');
  w.innerHTML='<div class="title" style="font-size:34px;margin:0">How to play</div>'
@@ -2551,6 +2560,7 @@ function showHelp(){
  w.appendChild(b);
  if(typeof TUT!=='undefined'&&!TUT.on&&['hq','sites','collection','upgrades'].indexOf(curScreen)>=0){const tb=el('button','btn dark','\u25B6 Replay tutorial');tb.style.cssText='width:100%;margin-top:10px';tb.onclick=()=>{S.settings.seenHelp=true;save();closeModal();TUT.start();};w.appendChild(tb);}
  const f=el('div','mute center','You can open this again with the ? button');f.style.cssText='margin-top:10px;font-size:16px';w.appendChild(f);
+ privacyRow(w);
  openModal(w);
 }
 /* ===== SECTION: FX (M12 juice layer) ===== */

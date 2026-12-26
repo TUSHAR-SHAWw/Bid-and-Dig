@@ -1,7 +1,7 @@
 /* module: android - Capacitor native adapter. Only active inside the installed app (Capacitor.isNativePlatform()).
    Plugins are reached through window.Capacitor.Plugins, so no bundler is needed. */
 (function () {
-  let Plug = {}, cfg = {}, adsOn = false;
+  let Plug = {}, cfg = {}, adsOn = false, privacyNeeded = false;
   const TEST = { interstitial: 'ca-app-pub-3940256099942544/1033173712', rewarded: 'ca-app-pub-3940256099942544/5224354917' };
   const once = (plugin, ev, fn) => { let h; const p = plugin.addListener(ev, e => { try { h && h.remove && h.remove(); } catch (x) {} fn(e); }); Promise.resolve(p).then(x => { h = x; }); return p; };
 
@@ -21,8 +21,9 @@
         try {
           const A = Plug.AdMob; if (!A) return;
           try {   // Google UMP consent (needed for EU/UK users)
-            const info = await A.requestConsentInfo();
-            if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') await A.showConsentForm();
+            let info = await A.requestConsentInfo();
+            if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await A.showConsentForm();
+            privacyNeeded = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');
           } catch (e) { ctx.log('consent step failed', e && e.message); }
           await A.initialize({ initializeForTesting: !!cfg.testMode });
           adsOn = true; ctx.log('AdMob ready');
@@ -34,6 +35,10 @@
         get: async k => { const r = await Plug.Preferences.get({ key: k }); return r ? r.value : null; },
         set: (k, v) => Plug.Preferences.set({ key: k, value: v }),
         remove: k => Plug.Preferences.remove({ key: k })
+      },
+      privacy: {
+        required: () => privacyNeeded,
+        show: () => Plug.AdMob.showPrivacyOptionsForm().catch(() => {})
       },
       exit: { exit: () => Plug.App && Plug.App.exitApp() },
       ads: {

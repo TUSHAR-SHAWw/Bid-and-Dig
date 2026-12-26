@@ -5,7 +5,7 @@
 
 - 1.7.3: fixed rewarded +1 X-ray reward being lost (clock now holds while the ad loads; reward reopens an ended scan with 5s). Android appId = com.crezolutionstudio.bidanddig. Not yet tested on a real phone.
 - 1.7.4: interstitial every 3 auction rounds (MID_EVERY, replaces the 120s timer). New rewarded ads: +25% sale bonus / loss recovery on Reveal, double daily gift, sponsor cash 3/day in HQ. Tested with mock AdMob only.
-- Build ID: `1.8.0-M17`   (also written in the first comment of index.html; bump on every change)
+- Build ID: `1.8.1-M17`   (also written in the first comment of index.html; bump on every change)
 - Handoff revision: H30
 - Last updated by: account label = (fill in, e.g. A / B / C)
 - Last milestone completed: M11 Scan + Reveal redesign (Bid Boss look)
@@ -154,3 +154,4 @@ Format: `date · account · lane · build id · what changed · next`
 - 2026-12-23 · - · L3 · 1.7.8-M17 · removed number spinner arrows from the custom bid input · next: playtest feedback
 - 2026-12-23 · - · L3 · 1.7.9-M17 · inspection clock also pauses while aiming the tap X-ray; normal probe is disabled while aiming · next: playtest feedback
 - 2026-12-26 · - · all · 1.8.0-M17 · won lots saved in `S.pending` until paid (resumes the dig on restart); CSS text <=14px raised one step; round top-bar buttons 52px with larger hit area; Poppins 400/600/700/800 embedded in index.html (OFL) · next: playtest on a phone
+- 2026-12-26 · - · L1 · 1.8.1-M17 · help popup: Privacy Policy and Support links (hidden on CrazyGames) + 'Privacy options' consent button (Android, only when UMP says required; `PF.privacy` in core.js) · next: test links and consent on a phone

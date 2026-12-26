@@ -133,6 +133,11 @@
 
   /* ---------- back button / exit ---------- */
   let backH = null;
+  /* ad privacy choices (consent form). required() is false on targets without it. */
+  P.privacy = {
+    required() { const m = pick('privacy'); return !!(m && safe(() => m.provides.privacy.required())); },
+    show() { const m = pick('privacy'); return m ? Promise.resolve(safe(() => m.provides.privacy.show())) : Promise.resolve(); }
+  };
   P.back = { set(fn) { backH = fn; } };
   P.backPressed = function () {
     let handled = false; if (backH) handled = !!safe(backH);
